@@ -20,6 +20,24 @@ import LessonPlayer from "@/screens/LessonPlayer";
 import TestAttempt from "@/screens/TestAttempt";
 import LiveClasses from "@/screens/LiveClasses";
 import Profile from "@/screens/Profile";
+import { useApp } from "@/context/AppContext";
+import { postAuthPath } from "@/lib/postAuthPath";
+
+function HomeRedirect() {
+  const { user, token, enrolledCommunities } = useApp();
+  if (token && user?.isAuthed) {
+    return (
+      <Navigate
+        to={postAuthPath({
+          onboardingComplete: user.onboarding_complete,
+          joinedCommunityIds: enrolledCommunities,
+        })}
+        replace
+      />
+    );
+  }
+  return <Navigate to="/login" replace />;
+}
 
 function ScrollToTopOnRouteChange() {
   const location = useLocation();
@@ -52,7 +70,7 @@ function App() {
         <BrowserRouter>
           <ScrollToTopOnRouteChange />
           <Routes>
-            <Route path="/" element={<Navigate to="/login" replace />} />
+            <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={T(<Login />)} />
             <Route path="/otp" element={T(<OtpVerification />)} />
             <Route path="/access-code" element={T(<AccessCode />)} />

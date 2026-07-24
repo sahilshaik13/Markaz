@@ -130,8 +130,9 @@ export function AppProvider({ children }) {
     setToken(data.token);
     const next = profileToUser(data.profile);
     setUser(next);
-    return { ...data, user: next };
-  }, []);
+    const joined = applyMemberships(data.memberships);
+    return { ...data, user: next, joinedCommunityIds: joined };
+  }, [applyMemberships]);
 
   const logout = useCallback(() => {
     setToken(null);

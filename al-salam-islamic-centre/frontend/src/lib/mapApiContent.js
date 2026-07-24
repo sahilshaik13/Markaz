@@ -20,7 +20,10 @@ export function titleCaseStatus(status) {
 
 export function isPublishedStatus(status) {
   if (!status) return true;
-  return String(status).toLowerCase() === "published";
+  const s = String(status).toLowerCase().trim();
+  // Treat Active / empty as visible; only Draft (and similar) stay hidden
+  if (s === "draft" || s === "archived" || s === "unpublished") return false;
+  return true;
 }
 
 export function mapApiCourse(course) {
@@ -146,15 +149,19 @@ export function mapApiCourseDetail(doc) {
       status: idx === 0 ? "progress" : "locked",
       type: lesson.type || "Video",
       youtube: lesson.youtube || "",
+      bunnyVideoId: lesson.bunny_video_id || lesson.bunnyVideoId || "",
+      materials: Array.isArray(lesson.materials) ? lesson.materials : [],
       description: lesson.description || "",
+      testId: lesson.test_id || null,
     }));
-    if (ch.test_id) {
+    const testId = ch.test_id || ch.test?.id;
+    if (testId) {
       lessons.push({
-        id: ch.test_id,
-        assessmentId: ch.test_id,
+        id: testId,
+        assessmentId: testId,
         moduleId: ch.id,
-        title: "Chapter assessment",
-        titleAr: "اختبار الفصل",
+        title: ch.test?.name || "Chapter assessment",
+        titleAr: ch.test?.name_ar || "اختبار الفصل",
         status: "test",
       });
     }

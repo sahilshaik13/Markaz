@@ -4,10 +4,13 @@ import { ShieldCheck, BookOpen, Mail, Lock } from "lucide-react";
 import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows, FloralDecor } from "@/components/Decor";
 import { useApp } from "@/context/AppContext";
+import { postAuthPath } from "@/lib/postAuthPath";
+import useRedirectIfAuthed from "@/hooks/useRedirectIfAuthed";
 
 export default function LoginDesktop() {
   const { t, lang, login } = useApp();
   const navigate = useNavigate();
+  useRedirectIfAuthed();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [error, setError] = useState("");
@@ -20,8 +23,12 @@ export default function LoginDesktop() {
     setBusy(true);
     try {
       const data = await login(email.trim(), password);
-      if (data.user?.onboarding_complete) navigate("/communities");
-      else navigate("/onboarding");
+      navigate(
+        postAuthPath({
+          onboardingComplete: data.user?.onboarding_complete,
+          joinedCommunityIds: data.joinedCommunityIds,
+        })
+      );
     } catch (err) {
       setError(err?.message || "Login failed");
     } finally {
