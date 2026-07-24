@@ -9,10 +9,12 @@ import { FadeIn } from '@/components/shared/PageTransition';
 import { colorFor } from '@/lib/colors';
 import { CommunityArtwork } from '@/components/shared/CommunityArtwork';
 import { localizedCommunityName, matchesCommunitySearch } from '@/lib/community';
+import { CardGridSkeleton } from '@/components/shared/LoadingSkeletons';
 
 export default function CommunitiesDesktop() {
   const { t, i18n } = useTranslation();
-  const { data: communities = [] } = useSWR('communities', api.communities);
+  const { data, isLoading } = useSWR('communities', api.communities);
+  const communities = data || [];
   const [search, setSearch] = useState('');
 
   const filtered = communities.filter((c) => matchesCommunitySearch(c, search));
@@ -49,6 +51,7 @@ export default function CommunitiesDesktop() {
         </div>
       </div>
 
+      {isLoading && !data ? <CardGridSkeleton /> : null}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 shell-lg:gap-6">
         {filtered.map((c, i) => (
           <FadeIn key={c.id} delay={i*0.04}>

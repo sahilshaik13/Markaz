@@ -10,11 +10,13 @@ import { ProgressBar } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { useViewport } from '@/contexts/ViewportContext';
 import { usePagination } from '@/hooks/usePagination';
+import { TableSkeleton } from '@/components/shared/LoadingSkeletons';
 
 export default function PeopleStudentsPage() {
   const { t } = useTranslation();
   const { isMobile } = useViewport();
-  const { data: students = [], error, isLoading } = useSWR('students', api.students);
+  const { data, error, isLoading } = useSWR('students', api.students);
+  const students = data || [];
   const [search, setSearch] = useState('');
   const [deletingId, setDeletingId] = useState(null);
 
@@ -81,6 +83,9 @@ export default function PeopleStudentsPage() {
           </p>
         )}
 
+        {isLoading && !data ? (
+          <TableSkeleton />
+        ) : (
         <FadeIn className="bg-white border border-[var(--outline)]/50 rounded-2xl overflow-hidden">
           {isMobile ? (
             <ul className="divide-y divide-[var(--outline)]/40">
@@ -175,7 +180,9 @@ export default function PeopleStudentsPage() {
             </div>
           )}
         </FadeIn>
+        )}
 
+        {!isLoading && data ? (
         <PeoplePagination
           page={page}
           totalPages={totalPages}
@@ -190,6 +197,7 @@ export default function PeopleStudentsPage() {
           }}
           label={t('people.students').toLowerCase()}
         />
+        ) : null}
       </div>
     </div>
   );

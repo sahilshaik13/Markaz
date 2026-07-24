@@ -16,6 +16,7 @@ import { useApp } from "@/context/AppContext";
 import { getLiveClassDisplay } from "@/lib/liveClassI18n";
 import { useLiveClassFilter } from "./useLiveClassFilter";
 import LiveClassesMonthCalendar from "./LiveClassesMonthCalendar";
+import { LiveClassesSkeleton } from "@/components/LoadingSkeletons";
 
 const FILTER_KEYS = {
   all: "allClasses",
@@ -109,7 +110,10 @@ export default function LiveClassesMobile() {
         </div>
 
         <div className="space-y-5">
-          {loading && <p className="text-xs text-brand-dark/50 text-center">Loading…</p>}
+          {loading && <LiveClassesSkeleton />}
+          {!loading && error && (
+            <p className="text-xs text-red-600 text-center">{error}</p>
+          )}
           {error && <p className="text-xs text-red-600 text-center">{error}</p>}
 
           {viewMode === "calendar" ? (

@@ -8,10 +8,12 @@ import { CategoryPill } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { CommunityArtwork } from '@/components/shared/CommunityArtwork';
 import { localizedCommunityName, matchesCommunitySearch } from '@/lib/community';
+import { CardGridSkeleton } from '@/components/shared/LoadingSkeletons';
 
 export default function CommunitiesMobile() {
   const { t, i18n } = useTranslation();
-  const { data: communities = [] } = useSWR('communities', api.communities);
+  const { data, isLoading } = useSWR('communities', api.communities);
+  const communities = data || [];
   const [search, setSearch] = useState('');
   const filtered = communities.filter((c) => matchesCommunitySearch(c, search));
 
@@ -34,6 +36,7 @@ export default function CommunitiesMobile() {
         <input value={search} onChange={e=>setSearch(e.target.value)} placeholder={t('communities.searchPlaceholder')} className="input-field ltr:pl-9 rtl:pr-9 text-sm"/>
       </div>
 
+      {isLoading && !data ? <CardGridSkeleton count={4} cols="" /> : null}
       <div className="space-y-4">
         {filtered.map((c, i) => (
             <FadeIn key={c.id} delay={i*0.04}>

@@ -1,4 +1,5 @@
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
+import useSWR from "swr";
 import { useApp } from "@/context/AppContext";
 import { studentApi } from "@/lib/studentApi";
 import { filterLiveClassesForGender } from "@/lib/genderGuardrails";
@@ -51,38 +52,19 @@ function matchesFilter(session, filterKey, ref = new Date()) {
 export function useLiveClassFilter(initial = "all") {
   const { user, token } = useApp();
   const [filter, setFilter] = useState(initial);
-  const [sessions, setSessions] = useState([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const gender = user?.gender || "male";
 
-  useEffect(() => {
-    let cancelled = false;
-    setLoading(true);
-    studentApi
-      .liveClasses()
-      .then((rows) => {
-        if (cancelled) return;
-        const visible = filterLiveClassesForGender(
-          Array.isArray(rows) ? rows : [],
-          user?.gender || "male"
-        )
-          .map(normalizeStudentLiveClass)
-          .filter(Boolean);
-        setSessions(visible);
-        setError("");
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setError(err?.message || "Failed to load live classes");
-        setSessions([]);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [token, user?.gender]);
+  const { data: rows, error, isLoading } = useSWR(
+    token ? ["live-classes", gender] : null,
+    () => studentApi.liveClasses()
+  );
+
+  const sessions = useMemo(() => {
+    if (!rows) return [];
+    return filterLiveClassesForGender(Array.isArray(rows) ? rows : [], gender)
+      .map(normalizeStudentLiveClass)
+      .filter(Boolean);
+  }, [rows, gender]);
 
   const filtered = useMemo(
     () =>
@@ -107,6 +89,7 @@ export function useLiveClassFilter(initial = "all") {
   }, [filtered, hero]);
 
   const activeFilter = LIVE_CLASS_FILTERS.find((f) => f.key === filter);
+  const loading = Boolean(token) && isLoading && !rows;
 
   return {
     filter,
@@ -119,6 +102,6 @@ export function useLiveClassFilter(initial = "all") {
     activeFilter,
     isEmpty: !loading && !hero && listed.length === 0,
     loading,
-    error,
+    error: error?.message || "",
   };
 }

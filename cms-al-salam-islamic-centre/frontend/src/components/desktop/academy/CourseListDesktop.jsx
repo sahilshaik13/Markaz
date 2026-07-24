@@ -25,6 +25,7 @@ import { CommunityArtwork } from '@/components/shared/CommunityArtwork';
 import { colorFor } from '@/lib/colors';
 import { localizedCommunityName } from '@/lib/community';
 import { courseIllustrationSrc, localizedCourseName, matchesCourseSearch } from '@/lib/course';
+import { CardGridSkeleton } from '@/components/shared/LoadingSkeletons';
 
 const COURSES_PAGE_SIZE = 4;
 
@@ -162,7 +163,10 @@ export default function CourseListDesktop() {
   const { communityId } = useParams();
   const { t, i18n } = useTranslation();
   const { data: community } = useSWR(['community-info', communityId], () => api.community(communityId));
-  const { data: courses = [] } = useSWR(['courses', communityId], () => api.courses(communityId));
+  const { data: coursesData, isLoading: coursesLoading } = useSWR(['courses', communityId], () =>
+    api.courses(communityId)
+  );
+  const courses = coursesData || [];
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [viewMode, setViewMode] = useState('grid');
@@ -305,6 +309,10 @@ export default function CourseListDesktop() {
             </div>
           )}
 
+          {coursesLoading && !coursesData ? (
+            <CardGridSkeleton />
+          ) : (
+          <>
           <div
             className={
               viewMode === 'grid'
@@ -324,8 +332,10 @@ export default function CourseListDesktop() {
               {t('courses.noResults')}
             </div>
           )}
+          </>
+          )}
 
-          {totalCourses > 0 && (
+          {totalCourses > 0 && !coursesLoading && (
             <div className="flex items-center mt-8 text-sm text-[var(--ink-muted)]">
               <span className="flex-1">
                 {t('courses.showingRange', {

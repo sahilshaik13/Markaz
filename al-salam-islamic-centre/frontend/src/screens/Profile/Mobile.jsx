@@ -24,6 +24,7 @@ import DashboardHeader from "@/components/DashboardHeader";
 import { useApp } from "@/context/AppContext";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { useProgress } from "@/context/ProgressContext";
+import { ProfileCommunitiesSkeleton } from "@/components/LoadingSkeletons";
 
 export default function ProfileMobile() {
   const { user, isRTL, t, l, logout } = useApp();
@@ -135,7 +136,7 @@ export default function ProfileMobile() {
               </button>
             </div>
             <div className="flex flex-col gap-3">
-              {loading && <p className="text-xs text-brand-dark/50 text-center">Loading…</p>}
+              {loading && <ProfileCommunitiesSkeleton />}
               {!loading && !communities.length && (
                 <p className="text-xs text-brand-dark/50 text-center">No communities yet.</p>
               )}

@@ -11,6 +11,7 @@ import { localizedCommunityName } from '@/lib/community';
 import { localizedCourseName } from '@/lib/course';
 import { localizedName, localizedDescription } from '@/lib/content';
 import { colorFor } from '@/lib/colors';
+import { DetailSkeleton } from '@/components/shared/LoadingSkeletons';
 
 const TYPE_STYLE = {
   Video: { Icon: Play, badge: 'bg-[var(--brand-pink-tint)] text-[var(--brand-pink)]', icon: 'bg-[var(--brand-pink-tint)] text-[var(--brand-pink)]' },
@@ -34,7 +35,7 @@ export default function ChapterDetailDesktop() {
       </div>
     );
   }
-  if (!chapter || !course) return <div className="academy-page-fluid">{t('common.loading')}</div>;
+  if (!chapter || !course) return <DetailSkeleton />;
 
   const cc = colorFor(chapter.color);
   const courseName = localizedCourseName(course, i18n.language);

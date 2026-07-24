@@ -10,12 +10,14 @@ import { FadeIn } from '@/components/shared/PageTransition';
 import { useViewport } from '@/contexts/ViewportContext';
 import { usePagination } from '@/hooks/usePagination';
 import { useAuth } from '@/contexts/AuthContext';
+import { TableSkeleton } from '@/components/shared/LoadingSkeletons';
 
 export default function PeopleAdminsPage() {
   const { t } = useTranslation();
   const { isMobile } = useViewport();
   const { user } = useAuth();
-  const { data: admins = [], error, isLoading } = useSWR('admins', api.admins);
+  const { data, error, isLoading } = useSWR('admins', api.admins);
+  const admins = data || [];
   const [search, setSearch] = useState('');
   const [deletingId, setDeletingId] = useState(null);
 
@@ -86,6 +88,9 @@ export default function PeopleAdminsPage() {
           </p>
         )}
 
+        {isLoading && !data ? (
+          <TableSkeleton />
+        ) : (
         <FadeIn className="bg-white border border-[var(--outline)]/50 rounded-2xl overflow-hidden">
           {isMobile ? (
             <ul className="divide-y divide-[var(--outline)]/40">
@@ -171,7 +176,9 @@ export default function PeopleAdminsPage() {
             </div>
           )}
         </FadeIn>
+        )}
 
+        {!isLoading && data ? (
         <PeoplePagination
           page={page}
           totalPages={totalPages}
@@ -186,6 +193,7 @@ export default function PeopleAdminsPage() {
           }}
           label={t('people.admins').toLowerCase()}
         />
+        ) : null}
       </div>
     </div>
   );

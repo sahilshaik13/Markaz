@@ -21,6 +21,7 @@ import { XAxis, YAxis, Tooltip, Area, AreaChart, PieChart, Pie, Cell } from 'rec
 import { FadeIn } from '@/components/shared/PageTransition';
 import { ChartContainer } from '@/components/shared/ChartContainer';
 import { OVERVIEW_STAT_CONFIG, OverviewKpiCard } from '@/components/shared/OverviewStatConfig';
+import { OverviewSkeleton } from '@/components/shared/LoadingSkeletons';
 
 const ACTIVITY_STYLES = {
   green: 'bg-[var(--brand-sage-tint)] text-[var(--brand-sage)]',
@@ -51,21 +52,7 @@ export default function OverviewDesktop() {
   ];
 
   if (isLoading && !data) {
-    return (
-      <div className="academy-page-fluid animate-pulse" data-testid="overview-desktop-skeleton" aria-hidden="true">
-        <div className="h-8 w-64 bg-[var(--outline)]/40 rounded mb-8" />
-        <div className="grid grid-cols-1 sm:grid-cols-2 shell-lg:grid-cols-4 gap-4 shell-lg:gap-6 mb-6">
-          {[0, 1, 2, 3].map((i) => (
-            <div key={i} className="overview-card h-28 bg-white/80" />
-          ))}
-        </div>
-        <div className="grid grid-cols-1 shell-lg:grid-cols-12 gap-4">
-          <div className="overview-card shell-lg:col-span-6 h-64" />
-          <div className="overview-card shell-lg:col-span-3 h-64" />
-          <div className="overview-card shell-lg:col-span-3 h-64" />
-        </div>
-      </div>
-    );
+    return <OverviewSkeleton />;
   }
 
   return (

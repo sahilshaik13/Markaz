@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import useSWR, { mutate as globalMutate } from "swr";
 import { Users, ArrowRight, Lock } from "lucide-react";
 import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows, CornerLeaf } from "@/components/Decor";
@@ -8,6 +9,7 @@ import { studentApi } from "@/lib/studentApi";
 import { communityBanner, communityLogo } from "@/lib/artwork";
 import { toast } from "sonner";
 import { canJoinCommunity } from "@/lib/genderGuardrails";
+import { CommunitiesSkeleton } from "@/components/LoadingSkeletons";
 
 const accentStyles = {
   green: {
@@ -46,20 +48,14 @@ function mapAccent(color) {
 export default function CommunitiesDesktop() {
   const { user, t, setEnrolledCommunities, enrolledCommunities, refreshMemberships } = useApp();
   const navigate = useNavigate();
-  const [rows, setRows] = useState([]);
-  const [suggestedIds, setSuggestedIds] = useState([]);
-  const [error, setError] = useState("");
+  const [localError, setLocalError] = useState("");
   const [busyId, setBusyId] = useState(null);
 
-  useEffect(() => {
-    studentApi
-      .communities()
-      .then((data) => {
-        setRows(data.communities || []);
-        setSuggestedIds(data.suggested_ids || []);
-      })
-      .catch((err) => setError(err.message));
-  }, []);
+  const { data, error: loadError, isLoading } = useSWR("communities-list", () => studentApi.communities());
+  const rows = data?.communities || [];
+  const suggestedIds = data?.suggested_ids || [];
+  const error = localError || loadError?.message || "";
+  const loading = isLoading && !data;
 
   function joinedOrOpen(c) {
     return (
@@ -79,11 +75,11 @@ export default function CommunitiesDesktop() {
     }
     const gate = canJoinCommunity(user, c);
     if (c.can_join === false || !gate.ok) {
-      setError(c.join_blocked_reason || gate.reason || "This community is restricted for your profile.");
+      setLocalError(c.join_blocked_reason || gate.reason || "This community is restricted for your profile.");
       return;
     }
     setBusyId(c.id);
-    setError("");
+    setLocalError("");
     try {
       await studentApi.joinCommunity(c.id);
       studentApi.trackClick({
@@ -98,11 +94,15 @@ export default function CommunitiesDesktop() {
       } catch {
         /* local enrolled id is enough for dashboard */
       }
+      await Promise.all([
+        globalMutate("communities-list"),
+        globalMutate((key) => Array.isArray(key) && key[0] === "student-dashboard"),
+      ]);
       toast.success(`Joined ${c.name}`);
       navigate("/dashboard");
     } catch (err) {
       const msg = err?.message || "Could not join community";
-      setError(msg);
+      setLocalError(msg);
       toast.error(msg);
     } finally {
       setBusyId(null);
@@ -125,6 +125,9 @@ export default function CommunitiesDesktop() {
         </p>
         {error ? <p className="text-center text-red-600 mb-6">{error}</p> : null}
 
+        {loading ? (
+          <CommunitiesSkeleton />
+        ) : (
         <div className="grid grid-cols-2 gap-6 stagger" data-testid="community-grid">
           {ordered.map((c) => {
             const a = accentStyles[mapAccent(c.color)] || accentStyles.green;
@@ -190,6 +193,7 @@ export default function CommunitiesDesktop() {
             );
           })}
         </div>
+        )}
 
         <div className="mt-12 flex justify-center">
           <button

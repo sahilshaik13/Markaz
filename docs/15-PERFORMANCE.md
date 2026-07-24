@@ -13,6 +13,8 @@ See also the executable checklist: [`../PERFORMANCE-PLAN.md`](../PERFORMANCE-PLA
 | Login / dashboard hangs then succeeds | BFF cold start + first Supabase round-trip |
 | Pages feel fine after warm-up | Same — free tiers sleep |
 | CMS overview / lists refetch often | Mitigated: SWR `revalidateOnFocus: false` |
+| Student app refetches on every navigation / focus | Mitigated: same SWR defaults as CMS |
+| Blank “Loading…” on student/CMS lists | Mitigated: content-shaped skeletons on main screens |
 | Expand/collapse jank on student dashboard | Mitigated: Framer `layout="position"` |
 
 ## Mitigations in repo (current)
@@ -36,7 +38,9 @@ See also the executable checklist: [`../PERFORMANCE-PLAN.md`](../PERFORMANCE-PLA
 ### Payloads & UI
 - Student course trees drop audit/admin-ish fields.
 - Optional `limit`/`offset` + `X-Total-Count` on list endpoints.
-- Content-shaped **skeletons** on student dashboard / course detail and CMS overview.
+- Content-shaped **skeletons** on student dashboard / course / lesson / communities / live / profile / tests, and CMS overview / communities / courses / people / detail.
+- Student app uses **SWR** (same defaults as CMS: no revalidate-on-focus, 5s dedupe) for dashboard, communities, course/lesson detail, and live classes.
+- Student dashboard prefers light `/courses?community_id=` over full community trees.
 
 ## What to tell the client (honest)
 

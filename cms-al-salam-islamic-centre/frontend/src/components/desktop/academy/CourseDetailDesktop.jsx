@@ -12,13 +12,14 @@ import { localizedCommunityName } from '@/lib/community';
 import { colorFor } from '@/lib/colors';
 import { localizedCourseName, courseIllustrationSrc } from '@/lib/course';
 import { localizedName } from '@/lib/content';
+import { DetailSkeleton } from '@/components/shared/LoadingSkeletons';
 
 export default function CourseDetailDesktop() {
   const { communityId, courseId } = useParams();
   const { t, i18n } = useTranslation();
   const [deletingId, setDeletingId] = useState(null);
   const { data: community } = useSWR(['community-info', communityId], () => api.community(communityId));
-  const { data: course, error: courseError, mutate: mutateCourse } = useSWR(
+  const { data: course, error: courseError, mutate: mutateCourse, isLoading } = useSWR(
     ['course', courseId],
     () => api.course(courseId)
   );
@@ -60,7 +61,10 @@ export default function CourseDetailDesktop() {
       </div>
     );
   }
-  if (!course) return <div className="academy-page-fluid">{t('common.loading')}</div>;
+  if (!course) {
+    if (isLoading) return <DetailSkeleton />;
+    return <div className="academy-page-fluid">{t('common.loading')}</div>;
+  }
 
   const cc = colorFor(community?.color || course.color);
   const courseName = localizedCourseName(course, i18n.language);

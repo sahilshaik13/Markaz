@@ -28,6 +28,7 @@ import { colorFor } from '@/lib/colors';
 import { localizedCommunityName } from '@/lib/community';
 import { localizedCourseName } from '@/lib/course';
 import { CommunityLiveNow } from '@/components/shared/academy/CommunityLiveNow';
+import { DetailSkeleton } from '@/components/shared/LoadingSkeletons';
 
 const CourseTile = ({ c, communityId }) => {
   const { t, i18n } = useTranslation();
@@ -103,7 +104,7 @@ export default function CommunityDetailDesktop() {
   const rangeStart = totalCourses === 0 ? 0 : pageStart + 1;
   const rangeEnd = Math.min(pageStart + COURSES_PAGE_SIZE, totalCourses);
 
-  if (!data) return <div className="academy-page-fluid text-[var(--ink-muted)]">{t('common.loading')}</div>;
+  if (!data) return <DetailSkeleton />;
   const cc = colorFor(data.color);
   const communityName = localizedCommunityName(data, i18n.language);
 

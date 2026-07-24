@@ -1,5 +1,6 @@
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
 import { useNavigate } from "react-router-dom";
+import useSWR, { mutate as globalMutate } from "swr";
 import { Users, ArrowRight, Lock } from "lucide-react";
 import AuthHeader from "@/components/AuthHeader";
 import { AmbientGlows } from "@/components/Decor";
@@ -8,24 +9,19 @@ import { studentApi } from "@/lib/studentApi";
 import { communityBanner, communityLogo } from "@/lib/artwork";
 import { toast } from "sonner";
 import { canJoinCommunity } from "@/lib/genderGuardrails";
+import { CommunitiesSkeleton } from "@/components/LoadingSkeletons";
 
 export default function CommunitiesMobile() {
   const { user, t, setEnrolledCommunities, enrolledCommunities, refreshMemberships } = useApp();
   const navigate = useNavigate();
-  const [rows, setRows] = useState([]);
-  const [suggestedIds, setSuggestedIds] = useState([]);
-  const [error, setError] = useState("");
+  const [localError, setLocalError] = useState("");
   const [busyId, setBusyId] = useState(null);
 
-  useEffect(() => {
-    studentApi
-      .communities()
-      .then((data) => {
-        setRows(data.communities || []);
-        setSuggestedIds(data.suggested_ids || []);
-      })
-      .catch((err) => setError(err.message));
-  }, []);
+  const { data, error: loadError, isLoading } = useSWR("communities-list", () => studentApi.communities());
+  const rows = data?.communities || [];
+  const suggestedIds = data?.suggested_ids || [];
+  const error = localError || loadError?.message || "";
+  const loading = isLoading && !data;
 
   const joinedOrOpen = (c) =>
     enrolledCommunities.includes(c.id) || c.membership_status === "joined";
@@ -41,11 +37,11 @@ export default function CommunitiesMobile() {
     }
     const gate = canJoinCommunity(user, c);
     if (c.can_join === false || !gate.ok) {
-      setError(c.join_blocked_reason || gate.reason || "This community is restricted for your profile.");
+      setLocalError(c.join_blocked_reason || gate.reason || "This community is restricted for your profile.");
       return;
     }
     setBusyId(c.id);
-    setError("");
+    setLocalError("");
     try {
       await studentApi.joinCommunity(c.id);
       studentApi.trackClick({
@@ -60,11 +56,15 @@ export default function CommunitiesMobile() {
       } catch {
         /* local enrolled id is enough */
       }
+      await Promise.all([
+        globalMutate("communities-list"),
+        globalMutate((key) => Array.isArray(key) && key[0] === "student-dashboard"),
+      ]);
       toast.success(`Joined ${c.name}`);
       navigate("/dashboard");
     } catch (err) {
       const msg = err?.message || "Could not join community";
-      setError(msg);
+      setLocalError(msg);
       toast.error(msg);
     } finally {
       setBusyId(null);
@@ -84,6 +84,9 @@ export default function CommunitiesMobile() {
           {user.is_convert ? " / convert status" : ""}. Opposite-gender communities stay visible but locked.
         </p>
         {error ? <p className="text-xs text-red-600 text-center mb-3">{error}</p> : null}
+        {loading ? (
+          <CommunitiesSkeleton variant="mobile" />
+        ) : (
         <div className="space-y-3" data-testid="community-grid">
           {ordered.map((c) => {
             const gate = canJoinCommunity(user, c);
@@ -139,6 +142,7 @@ export default function CommunitiesMobile() {
             );
           })}
         </div>
+        )}
         <button
           data-testid="continue-to-dashboard-btn"
           onClick={() => navigate("/dashboard")}

@@ -16,6 +16,7 @@ import { useApp } from "@/context/AppContext";
 import { getLiveClassDisplay } from "@/lib/liveClassI18n";
 import { useLiveClassFilter } from "./useLiveClassFilter";
 import LiveClassesMonthCalendar from "./LiveClassesMonthCalendar";
+import { LiveClassesSkeleton } from "@/components/LoadingSkeletons";
 
 const FILTER_KEYS = {
   all: "allClasses",
@@ -139,10 +140,12 @@ export default function LiveClassesDesktop() {
         </div>
 
         <div className="w-full space-y-8">
-          {loading && <p className="text-sm text-brand-dark/50 text-center">Loading classes…</p>}
-          {error && <p className="text-sm text-red-600 text-center">{error}</p>}
+          {loading && <LiveClassesSkeleton />}
+          {error && !loading && (
+            <p className="text-sm text-red-600 text-center">{error}</p>
+          )}
 
-          {viewMode === "calendar" ? (
+          {!loading && viewMode === "calendar" ? (
             <div
               className="grid grid-cols-1 lg:grid-cols-[minmax(0,1.2fr)_minmax(320px,0.8fr)] gap-6 items-start w-full"
               data-testid="live-calendar-split"

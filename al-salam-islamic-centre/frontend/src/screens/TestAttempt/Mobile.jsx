@@ -14,11 +14,23 @@ import TestProgressTracker from "@/components/TestProgressTracker";
 import TestAssessmentQuestion from "@/components/TestAssessmentQuestion";
 import { useTestAttemptSession } from "@/hooks/useTestAttemptSession";
 import { useApp } from "@/context/AppContext";
+import { TestAttemptSkeleton } from "@/components/LoadingSkeletons";
 
 export default function TestAttemptMobile() {
   const { id, testId } = useParams();
   const { t } = useApp();
   const session = useTestAttemptSession(id, testId);
+
+  if (session.loading) {
+    return (
+      <div className="page-surface bg-white" data-testid="test-attempt-screen">
+        <DashboardHeader />
+        <main className="m-page w-full">
+          <TestAttemptSkeleton />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="page-surface bg-white" data-testid="test-attempt-screen">

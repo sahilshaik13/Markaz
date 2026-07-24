@@ -44,13 +44,21 @@ Reference existing state in `docs/15-PERFORMANCE.md` before making changes — d
 - [x] Trim student-facing course trees (drop audit fields; keep CMS full payloads)
 - [x] Optional `limit`/`offset` + `X-Total-Count` on `/students`, `/admins`, `/courses` (backward-compatible full list when omitted)
 
-## Phase 5 — Perceived Speed on the Frontend
+## Phase 5 — Perceived Speed on the Frontend (student + CMS)
 
-- [x] Skeleton loading on student dashboard (desktop/mobile) and course detail
-- [x] CMS overview skeleton while SWR loads
-- [x] Dashboard Framer Motion: `layout` → `layout="position"` (avoid full layout thrash)
+### Shared / student app
+- [x] SWR global config (`revalidateOnFocus: false`, 5s dedupe) — student `index.js` + CMS `index.js`
+- [x] Skeleton loading on student dashboard (desktop/mobile) and course detail (desktop **and** mobile)
+- [x] Lesson / communities / live classes / profile / test attempt skeletons
+- [x] Dashboard Framer Motion: `layout="position"`
+- [x] Dashboard loads light `/courses?community_id=` instead of full community trees first
 
-**Files:** `LoadingSkeletons.jsx`, Dashboard/CourseDetail screens, `DashboardCommunitiesGrid.jsx`, `OverviewDesktop.jsx`
+### CMS app
+- [x] Overview skeleton (desktop **and** mobile)
+- [x] Communities / course list / course·community·chapter detail skeletons
+- [x] People students + admins table skeletons while SWR loads
+
+**Files:** student `LoadingSkeletons.jsx` + screens/hooks; CMS `shared/LoadingSkeletons.jsx` + overview/lists/detail/people
 
 ## Phase 6 — Verification
 
@@ -73,7 +81,7 @@ Reference existing state in `docs/15-PERFORMANCE.md` before making changes — d
 | `backend/app/routes/communities.py` | Tree cache + invalidate on write |
 | `backend/app/routes/chapters.py` / `lessons.py` | Invalidate trees on write |
 | `backend/app/routes/users.py` | Batched progress + pagination |
-| Student `LoadingSkeletons.jsx` + dashboard/course screens | Perceived speed |
+| Student `LoadingSkeletons.jsx` + data hooks/screens | SWR + skeletons across main flows |
 | `DashboardCommunitiesGrid.jsx` | Lighter Framer layout |
-| CMS `OverviewDesktop.jsx` | Overview skeleton |
+| CMS `LoadingSkeletons.jsx` + overview/lists/people/detail | Perceived-speed parity |
 | `docs/15-PERFORMANCE.md` / plan | Document mitigations |

@@ -24,6 +24,7 @@ import DashboardHeader from "@/components/DashboardHeader";
 import { useApp } from "@/context/AppContext";
 import { useDashboardData } from "@/hooks/useDashboardData";
 import { useProgress } from "@/context/ProgressContext";
+import { ProfileCommunitiesSkeleton } from "@/components/LoadingSkeletons";
 
 export default function ProfileDesktop() {
   const { user, isRTL, logout } = useApp();
@@ -131,7 +132,7 @@ export default function ProfileDesktop() {
               </button>
             </div>
             <div className="flex flex-col gap-5">
-              {loading && <p className="text-sm text-brand-dark/50 text-center">Loading…</p>}
+              {loading && <ProfileCommunitiesSkeleton />}
               {!loading && !communities.length && (
                 <p className="text-sm text-brand-dark/50 text-center">No communities yet. Browse to join one.</p>
               )}

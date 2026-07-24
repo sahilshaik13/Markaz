@@ -10,12 +10,13 @@ import { colorFor } from '@/lib/colors';
 
 import { localizedCourseName, courseIllustrationSrc } from '@/lib/course';
 import { localizedName } from '@/lib/content';
+import { DetailSkeleton } from '@/components/shared/LoadingSkeletons';
 
 export default function CourseDetailMobile() {
   const { communityId, courseId } = useParams();
   const { t, i18n } = useTranslation();
   const { data: community } = useSWR(['community-info', communityId], () => api.community(communityId));
-  const { data: course, error: courseError } = useSWR(['course', courseId], () => api.course(courseId));
+  const { data: course, error: courseError, isLoading } = useSWR(['course', courseId], () => api.course(courseId));
   if (courseError) {
     return (
       <div className="p-4">
@@ -23,7 +24,10 @@ export default function CourseDetailMobile() {
       </div>
     );
   }
-  if (!course) return <div className="p-4">{t('common.loading')}</div>;
+  if (!course) {
+    if (isLoading) return <div className="p-4"><DetailSkeleton /></div>;
+    return <div className="p-4">{t('common.loading')}</div>;
+  }
   const cc = colorFor(community?.color || course.color);
   const courseName = localizedCourseName(course, i18n.language);
   const illustrationSrc = courseIllustrationSrc(course);

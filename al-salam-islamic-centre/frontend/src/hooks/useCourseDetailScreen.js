@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
+import useSWR from "swr";
 import { toast } from "sonner";
 import { useApp } from "@/context/AppContext";
 import { useProgress } from "@/context/ProgressContext";
@@ -10,42 +11,41 @@ import { pickLocalized } from "@/lib/i18n";
 export function useCourseDetailScreen(courseId) {
   const navigate = useNavigate();
   const { t, lang, l } = useApp();
-  const { hydrateCourseUnlock, getLessonStatus, canAccessLesson, canAccessTest, hasStartedCourse, markCourseStarted } = useProgress();
-  const [course, setCourse] = useState(null);
-  const [unlockMap, setUnlockMap] = useState({});
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState("");
+  const {
+    hydrateCourseUnlock,
+    getLessonStatus,
+    canAccessLesson,
+    canAccessTest,
+    hasStartedCourse,
+    markCourseStarted,
+  } = useProgress();
   const [expanded, setExpanded] = useState({});
 
+  const {
+    data: courseDoc,
+    error: courseError,
+    isLoading: courseLoading,
+  } = useSWR(courseId ? ["course", courseId] : null, () => studentApi.course(courseId));
+
+  const { data: unlockData } = useSWR(
+    courseId ? ["course-unlock", courseId] : null,
+    () => hydrateCourseUnlock(courseId).catch(() => ({}))
+  );
+  const unlockMap = unlockData || {};
+
+  const course = useMemo(
+    () => (courseDoc ? mapApiCourseDetail(courseDoc) : null),
+    [courseDoc]
+  );
+
   useEffect(() => {
-    if (!courseId) return;
-    let cancelled = false;
-    setLoading(true);
-    setError("");
-    Promise.all([
-      studentApi.course(courseId),
-      hydrateCourseUnlock(courseId).catch(() => null),
-    ])
-      .then(([doc, map]) => {
-        if (cancelled) return;
-        const mapped = mapApiCourseDetail(doc);
-        setCourse(mapped);
-        setUnlockMap(map || {});
-        const firstId = mapped?.modules?.[0]?.id;
-        setExpanded(firstId ? { [firstId]: true } : {});
-      })
-      .catch((err) => {
-        if (cancelled) return;
-        setError(err?.message || "Course not found");
-        setCourse(null);
-      })
-      .finally(() => {
-        if (!cancelled) setLoading(false);
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [courseId, hydrateCourseUnlock]);
+    if (!course?.modules?.length) return;
+    const firstId = course.modules[0]?.id;
+    setExpanded((prev) => (Object.keys(prev).length ? prev : firstId ? { [firstId]: true } : {}));
+  }, [course]);
+
+  const loading = Boolean(courseId) && courseLoading && !courseDoc;
+  const error = courseError?.message || "";
 
   const courseModules = useMemo(() => {
     if (!course?.modules) return [];
@@ -75,7 +75,6 @@ export function useCourseDetailScreen(courseId) {
         } else if (api?.can_access) {
           status = "progress";
         } else if (!Object.keys(unlockMap).length && idx === 0) {
-          // Before unlock map loads, open first lesson only
           const firstLesson = (mod.lessons || []).find((x) => x.status !== "test");
           status = firstLesson?.id === lesson.id ? "progress" : "locked";
         }
@@ -115,7 +114,7 @@ export function useCourseDetailScreen(courseId) {
       lessonsCompleted: completed,
       lessonsTotal: total,
       assessmentsPassed: 0,
-      assessmentsTotal: courseModules.filter((m) => m.lessons.some((l) => l.status === "test"))
+      assessmentsTotal: courseModules.filter((m) => m.lessons.some((lesson) => lesson.status === "test"))
         .length,
     };
   }, [flatLessons, courseModules]);

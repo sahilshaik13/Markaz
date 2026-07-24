@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import CoursePathTracker, { CourseModuleProgressBadge } from "@/components/CoursePathTracker";
+import { CourseDetailSkeleton } from "@/components/LoadingSkeletons";
 import { useApp } from "@/context/AppContext";
 import { useCourseDetailScreen } from "@/hooks/useCourseDetailScreen";
 
@@ -43,7 +44,7 @@ export default function CourseDetailMobile() {
       <div className="page-surface bg-white" data-testid="course-detail-screen">
         <DashboardHeader />
         <main className="m-page w-full">
-          <p className="text-sm text-brand-dark/55">Loading course…</p>
+          <CourseDetailSkeleton />
         </main>
       </div>
     );

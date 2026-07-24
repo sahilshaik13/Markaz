@@ -24,6 +24,7 @@ import {
   isTestPassed,
   getLessonTitle,
 } from "@/lib/courseProgress";
+import { mutate as swrMutate } from "swr";
 import { studentApi } from "@/lib/studentApi";
 
 const ProgressContext = createContext(null);
@@ -456,7 +457,10 @@ export function ProgressProvider({ children }) {
     async (courseId, lessonId) => {
       if (localStorage.getItem("mas_student_token")) {
         await studentApi.completeLesson(courseId, lessonId);
-        await hydrateCourseUnlock(courseId);
+        const map = await hydrateCourseUnlock(courseId);
+        if (courseId) {
+          await swrMutate(["course-unlock", courseId], map || {}, { revalidate: false });
+        }
       }
       if (courseId) {
         setStartedCourses((prev) => {

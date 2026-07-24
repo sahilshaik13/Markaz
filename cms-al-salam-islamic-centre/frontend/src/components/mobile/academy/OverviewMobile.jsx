@@ -8,10 +8,16 @@ import { AreaChart, Area, XAxis, PieChart, Pie, Cell } from 'recharts';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { ChartContainer } from '@/components/shared/ChartContainer';
 import { OVERVIEW_STAT_CONFIG, OverviewKpiCard } from '@/components/shared/OverviewStatConfig';
+import { OverviewSkeleton } from '@/components/shared/LoadingSkeletons';
 
 export default function OverviewMobile() {
   const { t } = useTranslation();
-  const { data: stats = {} } = useSWR('overview', api.overviewStats);
+  const { data, isLoading } = useSWR('overview', api.overviewStats);
+  const stats = data || {};
+
+  if (isLoading && !data) {
+    return <OverviewSkeleton mobile />;
+  }
 
   const KPIS = [
     { k: 'totalStudents', v: stats.total_students, d: t('overview.thisWeek', { count: stats.students_this_week || 0 }) },

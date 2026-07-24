@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import BunnyPlayer from "@/components/BunnyPlayer";
+import { LessonSkeleton } from "@/components/LoadingSkeletons";
 import { useApp } from "@/context/AppContext";
 import { useProgress } from "@/context/ProgressContext";
 import { useLessonScreen } from "@/hooks/useLessonScreen";
@@ -59,6 +60,17 @@ export default function LessonPlayerMobile() {
       setSaving(false);
     }
   };
+
+  if (loading) {
+    return (
+      <div className="page-surface bg-brand-surface-soft" data-testid="lesson-player-screen">
+        <DashboardHeader />
+        <main className="m-page w-full">
+          <LessonSkeleton />
+        </main>
+      </div>
+    );
+  }
 
   return (
     <div className="page-surface bg-brand-surface-soft" data-testid="lesson-player-screen">
