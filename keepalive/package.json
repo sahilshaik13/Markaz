@@ -1,0 +1,9 @@
+{
+  "name": "markaz-keepalive",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Daily Vercel cron that pings Supabase so the free-tier project stays awake",
+  "engines": {
+    "node": ">=18"
+  }
+}
