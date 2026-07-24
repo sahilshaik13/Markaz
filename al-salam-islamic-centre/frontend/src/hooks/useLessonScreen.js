@@ -44,5 +44,5 @@ export function useLessonScreen(courseId, lessonId, lang) {
       bunnyVideoId: lesson?.bunny_video_id || "",
       description: lesson?.description || "",
     };
-  }, [lesson, chapterName, lang, isLoading, error, lessonId, courseId]);
+  }, [lesson, chapterName, lang, isLoading, error, lessonId]);
 }

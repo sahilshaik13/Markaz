@@ -16,7 +16,7 @@ export default function PeopleStudentsPage() {
   const { t } = useTranslation();
   const { isMobile } = useViewport();
   const { data, error, isLoading } = useSWR('students', api.students);
-  const students = data || [];
+  const students = useMemo(() => data || [], [data]);
   const [search, setSearch] = useState('');
   const [deletingId, setDeletingId] = useState(null);
 

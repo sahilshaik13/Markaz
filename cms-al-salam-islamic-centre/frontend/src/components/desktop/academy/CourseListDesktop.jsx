@@ -166,7 +166,7 @@ export default function CourseListDesktop() {
   const { data: coursesData, isLoading: coursesLoading } = useSWR(['courses', communityId], () =>
     api.courses(communityId)
   );
-  const courses = coursesData || [];
+  const courses = useMemo(() => coursesData || [], [coursesData]);
   const [search, setSearch] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
   const [viewMode, setViewMode] = useState('grid');

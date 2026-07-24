@@ -17,7 +17,7 @@ export default function PeopleAdminsPage() {
   const { isMobile } = useViewport();
   const { user } = useAuth();
   const { data, error, isLoading } = useSWR('admins', api.admins);
-  const admins = data || [];
+  const admins = useMemo(() => data || [], [data]);
   const [search, setSearch] = useState('');
   const [deletingId, setDeletingId] = useState(null);
 

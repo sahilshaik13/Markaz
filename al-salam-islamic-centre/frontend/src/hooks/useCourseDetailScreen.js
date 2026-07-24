@@ -31,7 +31,7 @@ export function useCourseDetailScreen(courseId) {
     courseId ? ["course-unlock", courseId] : null,
     () => hydrateCourseUnlock(courseId).catch(() => ({}))
   );
-  const unlockMap = unlockData || {};
+  const unlockMap = useMemo(() => unlockData || {}, [unlockData]);
 
   const course = useMemo(
     () => (courseDoc ? mapApiCourseDetail(courseDoc) : null),
