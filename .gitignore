@@ -78,5 +78,8 @@ cms-al-salam-islamic-centre/.git/
 *.tgz
 *.pack
 
-# Scraped site dump (not source)
-scripts/markazalsalam_crawl/output/
+# Site scraper (local-only — do not push)
+scripts/markazalsalam_crawl/
+
+# Generated OpenAPI snapshot used by doc generators (refresh when API is up)
+docs/_openapi.json
