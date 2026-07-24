@@ -1,0 +1,18 @@
+{
+  "experimentalServices": {
+    "frontend": {
+      "root": "frontend",
+      "entrypoint": ".",
+      "framework": "create-react-app",
+      "routePrefix": "/"
+    },
+    "backend": {
+      "root": "backend",
+      "entrypoint": "server.py",
+      "framework": "fastapi",
+      "routePrefix": "/_/backend",
+      "maxDuration": 60,
+      "memory": 1024
+    }
+  }
+}

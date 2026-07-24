@@ -1,0 +1,629 @@
+/* =========================================================
+   Mobile scale (≤767px) — iPhone SE 375×667 reference (+5% visibility)
+   Scoped via .viewport-mobile on <html>
+   ========================================================= */
+
+.viewport-mobile {
+  -webkit-tap-highlight-color: transparent;
+  font-size: 14.7px; /* 14px × 1.05 — scales rem-based mobile tokens */
+}
+
+.viewport-mobile body {
+  padding-bottom: 0;
+}
+
+.viewport-mobile .App {
+  min-height: 0;
+}
+
+.viewport-mobile .page-transition {
+  min-height: 0;
+  height: auto;
+  animation: fade-in 0.35s ease both;
+  transform: none;
+  will-change: auto;
+}
+
+/*
+ * Scroll model: one document scroll on <body>.
+ * - Default pages: block layout, height = content (no min-h-screen trap).
+ * - Auth pages: .m-page-fill fills viewport and centers the form.
+ */
+.viewport-mobile .page-surface {
+  min-height: 0;
+  display: block;
+  overflow: visible;
+}
+
+.viewport-mobile .page-surface:not(.m-page-fill) {
+  min-height: 0;
+}
+
+.viewport-mobile .page-surface.m-page-fill {
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  overflow-y: visible;
+}
+
+.viewport-mobile .page-surface.m-page-fill > main.m-main-center {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-height: 0;
+}
+
+/* Space for fixed bottom tab bar — on main, not body */
+.viewport-mobile body.has-bottom-nav .page-surface > main {
+  padding-bottom: calc(3.25rem + env(safe-area-inset-bottom, 0px));
+}
+
+/* --- Layout --- */
+.viewport-mobile .mobile-page-main,
+.viewport-mobile .m-page {
+  padding-left: max(0.75rem, env(safe-area-inset-left));
+  padding-right: max(0.75rem, env(safe-area-inset-right));
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  max-width: 100%;
+  min-height: 0;
+  overflow: visible;
+}
+
+.viewport-mobile .m-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+}
+
+.viewport-mobile .m-stack-md {
+  gap: 0.625rem;
+}
+
+.viewport-mobile .m-stack-lg {
+  gap: 0.75rem;
+}
+
+/* --- Typography --- */
+.viewport-mobile .m-title-page,
+.viewport-mobile .display-title-mobile,
+.viewport-mobile .page-title {
+  font-family: "Quicksand", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.25rem;
+  line-height: 1.2;
+  letter-spacing: -0.01em;
+  text-transform: none;
+}
+
+.viewport-mobile .m-title-section,
+.viewport-mobile .section-title {
+  font-family: "Quicksand", system-ui, sans-serif;
+  font-weight: 700;
+  font-size: 1.05rem;
+  line-height: 1.25;
+}
+
+.viewport-mobile .m-title-card {
+  font-size: 0.875rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.viewport-mobile .m-text-body {
+  font-size: 0.8125rem;
+  line-height: 1.4;
+}
+
+.viewport-mobile .m-text-caption {
+  font-size: 0.6875rem;
+  line-height: 1.35;
+}
+
+.viewport-mobile main h1.page-title,
+.viewport-mobile main h1.font-display {
+  font-size: 1.25rem;
+  line-height: 1.2;
+  font-weight: 700;
+}
+
+.viewport-mobile main h2.page-title,
+.viewport-mobile main h2.section-title,
+.viewport-mobile main h2.font-display,
+.viewport-mobile main h2.text-xl.font-display {
+  font-size: 1.05rem;
+  line-height: 1.25;
+  font-weight: 700;
+}
+
+.viewport-mobile main h3.section-title,
+.viewport-mobile main h3.font-display,
+.viewport-mobile main h3.text-lg.font-display {
+  font-size: 0.95rem;
+  font-weight: 700;
+}
+
+.viewport-mobile main .text-2xl {
+  font-size: 1.125rem;
+  line-height: 1.15;
+}
+
+.viewport-mobile main .text-xl {
+  font-size: 0.9375rem;
+}
+
+.viewport-mobile main .text-lg {
+  font-size: 0.875rem;
+}
+
+.viewport-mobile main .text-3xl,
+.viewport-mobile main .text-4xl {
+  font-size: 1.25rem;
+  line-height: 1.15;
+}
+
+/* --- Cards & surfaces --- */
+.viewport-mobile .m-card,
+.viewport-mobile .auth-card-mobile {
+  border-radius: 0.875rem;
+}
+
+.viewport-mobile .auth-card-mobile {
+  padding: 0;
+  box-shadow: 0 12px 32px -20px rgba(20, 30, 10, 0.18);
+}
+
+.viewport-mobile .m-card {
+  padding: 0.625rem;
+}
+
+.viewport-mobile main [class*="rounded-[1.35em]"],
+.viewport-mobile main [class*="rounded-[1.25em]"],
+.viewport-mobile main [class*="rounded-[2em]"] {
+  border-radius: 0.875rem;
+}
+
+.viewport-mobile .card-surface,
+.viewport-mobile .book-card {
+  border-radius: 0.875rem;
+  padding: 0.625rem;
+}
+
+/* --- Buttons & inputs --- */
+.viewport-mobile .btn-pill {
+  min-height: 2.875rem;
+  font-size: 0.875rem;
+  padding: 0.55em 1.05em;
+  line-height: 1.25;
+  gap: 0.4rem;
+}
+
+.viewport-mobile .btn-pill .pill-icon {
+  width: 1.85em;
+  height: 1.85em;
+  margin-inline-end: -0.75em;
+}
+
+/* Same touch target as .btn-pill — use one or the other, not mixed py/text-* */
+.viewport-mobile .m-btn,
+.viewport-mobile .m-btn-compact {
+  min-height: 2.875rem;
+  padding-top: 0.65rem;
+  padding-bottom: 0.65rem;
+  font-size: 0.875rem;
+}
+
+/* Do not use padding shorthand — it overrides Tailwind ps-* and overlaps icons */
+.viewport-mobile .input-soft {
+  font-size: 17px;
+  padding-block: 0.6em;
+  padding-inline-end: 0.85em;
+}
+
+.viewport-mobile .field-with-icon .input-soft {
+  padding-inline-start: 2.75rem;
+}
+
+.viewport-mobile .field-with-icon select.input-soft {
+  padding-inline-end: 2.5rem;
+}
+
+.viewport-mobile .otp-box {
+  width: 2.05rem;
+  height: 2.625rem;
+  font-size: 1.125rem;
+  border-radius: 0.625em;
+  flex-shrink: 0;
+}
+
+.viewport-mobile .otp-row {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.35rem;
+  width: fit-content;
+  max-width: 100%;
+  margin-inline: auto;
+  padding-inline: 0;
+}
+
+.viewport-mobile .chip {
+  font-size: 0.625rem;
+  padding: 0.15em 0.5em;
+}
+
+/* --- Header & nav --- */
+.viewport-mobile [data-testid="dashboard-header"] > div {
+  height: 50px;
+  padding-inline: 0.75rem;
+  gap: 0.375rem;
+}
+
+.viewport-mobile [data-testid="dashboard-header"] .w-9 {
+  width: 2rem;
+  height: 2rem;
+}
+
+.viewport-mobile [data-testid="dashboard-header"] .font-arabic.text-\[14px\] {
+  font-size: 0.75rem;
+}
+
+.viewport-mobile [data-testid="dashboard-header"] .text-\[7px\] {
+  font-size: 0.5rem;
+  letter-spacing: 0.1em;
+}
+
+.viewport-mobile [data-testid="auth-header"] {
+  padding: 0.5rem 0.75rem;
+}
+
+.viewport-mobile [data-testid="brand-logo"] svg {
+  width: 28px;
+  height: 28px;
+}
+
+.viewport-mobile [data-testid="brand-logo"] .font-arabic {
+  font-size: 0.75rem;
+}
+
+.viewport-mobile [data-testid="brand-logo"] .text-\[9px\] {
+  font-size: 0.5rem;
+  letter-spacing: 0.12em;
+}
+
+.viewport-mobile .mobile-bottom-nav {
+  display: flex;
+  padding: 0.2rem max(0.5rem, env(safe-area-inset-left)) calc(0.2rem + env(safe-area-inset-bottom)) max(0.5rem, env(safe-area-inset-right));
+}
+
+.viewport-mobile .mobile-bottom-nav .w-10 {
+  width: 2rem;
+  height: 1.75rem;
+}
+
+.viewport-mobile .mobile-bottom-nav .text-\[10px\] {
+  font-size: 0.5625rem;
+  line-height: 1.1;
+}
+
+/* --- Decor (inset so glows do not extend scrollable overflow) --- */
+.viewport-mobile .page-surface > .ambient-glow {
+  width: min(200px, 55vw);
+  height: min(200px, 55vw);
+  filter: blur(64px);
+  opacity: 0.35;
+  max-height: 50vh;
+}
+.viewport-mobile .ambient-glow-tl {
+  top: 0;
+  left: 0;
+  transform: translate(-20%, -15%);
+}
+.viewport-mobile .ambient-glow-br {
+  bottom: 0;
+  right: 0;
+  transform: translate(10%, 15%);
+}
+
+.viewport-mobile .leaf-decor,
+.viewport-mobile [class*="CornerLeaf"] {
+  display: none;
+}
+
+/* --- Interaction --- */
+.viewport-mobile .btn-pill:hover,
+.viewport-mobile .card-interactive:hover,
+.viewport-mobile .login-card-desktop:hover {
+  transform: none;
+}
+
+/* --- Feature-specific --- */
+.viewport-mobile .phone-input-row {
+  flex-direction: row;
+  align-items: stretch;
+  border-radius: 0.625em;
+}
+
+.viewport-mobile .phone-input-row .country-btn {
+  flex-shrink: 0;
+  border-inline-end: 1px solid #BABCC5;
+  border-bottom: 0;
+  border-radius: 0;
+  padding: 0.5rem 0.65rem;
+  font-size: 0.8125rem;
+}
+
+.viewport-mobile .phone-input-row input {
+  flex: 1 1 auto;
+  min-width: 0;
+  width: auto;
+  padding: 0.65rem 0.75rem;
+  font-size: 16px;
+}
+
+.viewport-mobile .timer-row-mobile {
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem;
+  padding: 0.375rem;
+}
+
+.viewport-mobile .timer-box-mobile {
+  min-width: 44px;
+  padding: 0.2rem 0.35rem;
+}
+
+.viewport-mobile .timer-box-mobile .timer-value {
+  font-size: 0.9375rem;
+}
+
+.viewport-mobile .breadcrumb-scroll {
+  overflow-x: auto;
+  flex-wrap: nowrap;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+  padding-bottom: 0.125rem;
+  gap: 0.5rem;
+  font-size: 0.6875rem;
+}
+
+.viewport-mobile .breadcrumb-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+.viewport-mobile .module-header-mobile {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.625rem;
+}
+
+.viewport-mobile .module-header-mobile .module-meta {
+  width: 100%;
+  justify-content: space-between;
+  font-size: 0.6875rem;
+}
+
+.viewport-mobile .module-header-mobile h4 {
+  font-size: 0.8125rem;
+}
+
+.viewport-mobile .test-progress-mobile {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background: #fff;
+  border-bottom: 1px solid #E9EBF2;
+  padding: 0.5rem 0.75rem;
+}
+
+.viewport-mobile .waveform-mobile {
+  display: none;
+}
+
+.viewport-mobile .waveform-mobile-compact {
+  display: flex;
+  flex: 1;
+  align-items: center;
+  height: 1.5rem;
+  gap: 1px;
+  overflow: hidden;
+}
+
+.viewport-mobile .verse-option-mobile {
+  padding: 0.625rem 0.75rem;
+  border-radius: 0.75rem;
+}
+
+.viewport-mobile .verse-option-mobile .verse-text {
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.viewport-mobile .onboarding-stepper-mobile {
+  margin-bottom: 0.75rem;
+  padding-inline: 0;
+}
+
+.viewport-mobile .onboarding-stepper-mobile .step-label {
+  font-size: 0.5625rem;
+  text-align: center;
+  line-height: 1.15;
+}
+
+.viewport-mobile .onboarding-stepper-mobile .w-8 {
+  width: 1.5rem;
+  height: 1.5rem;
+  font-size: 0.625rem;
+}
+
+.viewport-mobile .interest-pill-mobile {
+  font-size: 0.75rem;
+  padding: 0.3rem 0.6rem;
+}
+
+.viewport-mobile .community-card-actions {
+  flex-direction: column;
+  gap: 0.375rem;
+}
+
+.viewport-mobile .community-card-actions button {
+  width: 100%;
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.75rem;
+}
+
+/* Icon tiles in cards */
+.viewport-mobile main .w-16,
+.viewport-mobile main .w-20 {
+  width: 2.5rem;
+  height: 2.5rem;
+}
+
+.viewport-mobile main .w-12.h-12,
+.viewport-mobile main .w-10.h-10 {
+  width: 2rem;
+  height: 2rem;
+}
+
+.viewport-mobile main .w-40.h-40 {
+  width: 5rem;
+  height: 5rem;
+}
+
+/* Profile avatar — exempt from generic w-* shrink rules */
+.viewport-mobile .profile-avatar-wrap {
+  width: 6.75rem;
+  height: 6.75rem;
+}
+
+.viewport-mobile .profile-avatar-mobile {
+  width: 6.75rem;
+  height: 6.75rem;
+}
+
+.viewport-mobile .profile-avatar-camera {
+  width: 2rem;
+  height: 2rem;
+  bottom: 0;
+  inset-inline-end: 0;
+  transform: translate(12%, 12%);
+}
+
+.viewport-mobile main .w-24.h-24 {
+  width: 3.5rem;
+  height: 3.5rem;
+}
+
+/* Tighten vertical rhythm in main */
+.viewport-mobile main section + section,
+.viewport-mobile main .m-section-gap {
+  margin-top: 0.625rem;
+}
+
+.viewport-mobile main .mb-8 {
+  margin-bottom: 0.75rem;
+}
+
+.viewport-mobile main .mb-6 {
+  margin-bottom: 0.625rem;
+}
+
+.viewport-mobile main .mb-5,
+.viewport-mobile main .mb-4 {
+  margin-bottom: 0.5rem;
+}
+
+.viewport-mobile main .mt-6,
+.viewport-mobile main .mt-5 {
+  margin-top: 0.5rem;
+}
+
+.viewport-mobile main .my-4 {
+  margin-top: 0.375rem;
+  margin-bottom: 0.375rem;
+}
+
+.viewport-mobile main .space-y-4 > * + *,
+.viewport-mobile main .space-y-5 > * + * {
+  margin-top: 0.5rem;
+}
+
+.viewport-mobile main .gap-6 {
+  gap: 0.5rem;
+}
+
+.viewport-mobile main .gap-5 {
+  gap: 0.5rem;
+}
+
+.viewport-mobile main .gap-4 {
+  gap: 0.375rem;
+}
+
+.viewport-mobile main .gap-3 {
+  gap: 0.375rem;
+}
+
+.viewport-mobile main .p-8,
+.viewport-mobile main .p-7,
+.viewport-mobile main .p-6,
+.viewport-mobile main .p-5 {
+  padding: 0.625rem;
+}
+
+.viewport-mobile main .p-4 {
+  padding: 0.5rem;
+}
+
+.viewport-mobile main .px-4 {
+  padding-left: 0.625rem;
+  padding-right: 0.625rem;
+}
+
+.viewport-mobile main .py-5,
+.viewport-mobile main .py-4 {
+  padding-top: 0.625rem;
+  padding-bottom: 0.625rem;
+}
+
+.viewport-mobile main .py-3 {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+}
+
+.viewport-mobile main .pt-5,
+.viewport-mobile main .pt-4 {
+  padding-top: 0.625rem;
+}
+
+.viewport-mobile main .pb-4 {
+  padding-bottom: 0.625rem;
+}
+
+/* Hero / live class compact */
+.viewport-mobile [data-testid="live-class-hero"] {
+  padding: 0.625rem;
+}
+
+.viewport-mobile [data-testid="live-class-hero"] .space-y-4 > * + * {
+  margin-top: 0.375rem;
+}
+
+.viewport-mobile [data-testid="live-class-hero"] button {
+  padding-top: 0.5rem;
+  padding-bottom: 0.5rem;
+  font-size: 0.75rem;
+}
+
+/* Profile stat grid */
+.viewport-mobile [data-testid="user-profile-card"] .grid {
+  gap: 0.5rem 0.75rem;
+}
+
+/* Hide large corner SVG decor */
+.viewport-mobile .page-surface > svg.absolute {
+  display: none;
+}

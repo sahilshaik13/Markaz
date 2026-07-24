@@ -1,0 +1,160 @@
+from __future__ import annotations
+
+import uuid
+from typing import Any, Optional
+
+from fastapi import APIRouter, Depends, HTTPException, Query
+from pydantic import BaseModel
+
+from app.auth_utils import require_admin
+from app.db import get_sb, sb_data, sb_one
+
+router = APIRouter(tags=["lessons"])
+
+
+class SaveBody(BaseModel):
+    chapter_id: Optional[str] = None
+    payload: dict[str, Any] = {}
+    action: Optional[str] = "save"
+
+
+def _normalize_materials(raw) -> list[dict]:
+    if not isinstance(raw, list):
+        return []
+    out: list[dict] = []
+    for m in raw:
+        if not isinstance(m, dict):
+            continue
+        path = (m.get("path") or "").strip()
+        url = (m.get("url") or "").strip()
+        if not path and not url:
+            continue
+        out.append(
+            {
+                "id": m.get("id") or path or url,
+                "name": m.get("name") or "file",
+                "path": path,
+                "url": url,
+                "type": m.get("type") or "Document",
+                "size": m.get("size"),
+                "size_label": m.get("size_label") or m.get("size") or "",
+                "content_type": m.get("content_type") or "",
+                "format": m.get("format") or "",
+            }
+        )
+    return out
+
+
+def _lesson_row(payload: dict, *, chapter_id: str, rid: str, status: str) -> dict:
+    bunny_video_id = (payload.get("bunny_video_id") or payload.get("bunnyVideoId") or "").strip() or None
+    content = payload.get("content") or bunny_video_id or ""
+    return {
+        "id": rid,
+        "chapter_id": chapter_id,
+        "name": payload.get("name") or payload.get("title") or "Untitled lesson",
+        "name_ar": payload.get("name_ar") or payload.get("titleAr"),
+        "description": payload.get("description") or "",
+        "content": content,
+        "type": payload.get("type") or "Video",
+        "youtube": "",
+        "bunny_video_id": bunny_video_id,
+        "materials": _normalize_materials(payload.get("materials")),
+        "test_id": payload.get("test_id") or payload.get("testId"),
+        "order": int(payload.get("order") or 1),
+        "status": status,
+        "duration_minutes": int(payload.get("duration_minutes") or payload.get("duration") or 10),
+    }
+
+
+@router.get("/lessons")
+def list_lessons(chapter_id: Optional[str] = Query(None)):
+    sb = get_sb()
+    q = sb.table("lessons").select("*").order("order")
+    if chapter_id:
+        q = q.eq("chapter_id", chapter_id)
+    return q.execute().data or []
+
+
+@router.get("/lessons/{lesson_id}")
+def get_lesson(lesson_id: str):
+    sb = get_sb()
+    doc = sb_one(sb.table("lessons").select("*").eq("id", lesson_id))
+    if not doc:
+        raise HTTPException(404, "Lesson not found")
+    return doc
+
+
+@router.get("/lessons/{lesson_id}/context")
+def lesson_context(lesson_id: str, chapter_id: Optional[str] = Query(None)):
+    sb = get_sb()
+    if lesson_id in ("new", "create"):
+        if not chapter_id:
+            raise HTTPException(400, "chapter_id is required for a new lesson")
+        chapter = sb_one(sb.table("chapters").select("*").eq("id", chapter_id))
+        if not chapter:
+            raise HTTPException(404, "Chapter not found")
+        course = sb_one(sb.table("courses").select("*").eq("id", chapter["course_id"]))
+        lesson = {
+            "id": "new",
+            "chapter_id": chapter_id,
+            "name": "",
+            "type": "Video",
+            "status": "Draft",
+            "bunny_video_id": "",
+            "materials": [],
+            "description": "",
+            "content": "",
+            "test_id": chapter.get("test_id"),
+        }
+        test = None
+        if chapter.get("test_id"):
+            test = sb_one(sb.table("tests").select("*").eq("id", chapter["test_id"]))
+        return {"lesson": lesson, "chapter": chapter, "course": course, "test": test}
+
+    lesson = sb_one(sb.table("lessons").select("*").eq("id", lesson_id))
+    if not lesson:
+        raise HTTPException(404, "Lesson not found")
+    chapter = sb_one(sb.table("chapters").select("*").eq("id", lesson["chapter_id"]))
+    course = None
+    if chapter:
+        course = sb_one(sb.table("courses").select("*").eq("id", chapter["course_id"]))
+    test = None
+    test_id = lesson.get("test_id") or (chapter or {}).get("test_id")
+    if test_id:
+        test = sb_one(sb.table("tests").select("*").eq("id", test_id))
+    return {"lesson": lesson, "chapter": chapter, "course": course, "test": test}
+
+
+@router.post("/lessons/{lesson_id}/save")
+def save_lesson(lesson_id: str, body: SaveBody, _admin: dict = Depends(require_admin)):
+    sb = get_sb()
+    payload = dict(body.payload or {})
+    chapter_id = body.chapter_id or payload.get("chapter_id")
+    if not chapter_id:
+        raise HTTPException(400, "chapter_id required")
+    if not sb_one(sb.table("chapters").select("id").eq("id", chapter_id)):
+        raise HTTPException(404, "Chapter not found")
+
+    status = "Published" if body.action == "publish" else (payload.get("status") or "Draft")
+    rid = lesson_id if lesson_id not in ("new", "create") else f"l-{uuid.uuid4().hex[:10]}"
+    row = _lesson_row(payload, chapter_id=chapter_id, rid=rid, status=status)
+
+    existing = sb_one(sb.table("lessons").select("id").eq("id", rid))
+    if existing:
+        result = sb.table("lessons").update(row).eq("id", rid).execute()
+    else:
+        result = sb.table("lessons").insert(row).execute()
+    data = sb_data(result) or []
+    if not data:
+        raise HTTPException(500, "Could not save lesson")
+    return data[0]
+
+
+@router.delete("/lessons/{lesson_id}")
+def delete_lesson(lesson_id: str, _admin: dict = Depends(require_admin)):
+    sb = get_sb()
+    existing = sb_one(sb.table("lessons").select("id").eq("id", lesson_id))
+    if not existing:
+        raise HTTPException(404, "Lesson not found")
+    sb.table("lessons").delete().eq("id", lesson_id).execute()
+    return {"ok": True, "id": lesson_id}

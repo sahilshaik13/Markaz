@@ -1,0 +1,4 @@
+/* Reserved for App-level styles; primary design lives in index.css */
+.App {
+  min-height: 0;
+}

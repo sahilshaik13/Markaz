@@ -1,0 +1,82 @@
+# Secrets & env
+.env
+.env.*
+*.env
+!.env.example
+**/.env
+**/.env.*
+!**/.env.example
+*.pem
+*.key
+*credentials.json*
+*token.json*
+.credentials
+
+# Dependencies
+**/node_modules/
+.pnp
+.pnp.js
+.yarn/install-state.gz
+.yarn/*
+!.yarn/patches
+!.yarn/plugins
+!.yarn/releases
+!.yarn/versions
+
+# Python
+**/__pycache__/
+*.py[cod]
+*$py.class
+.Python
+**/.venv/
+**/venv/
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# Builds & caches
+**/build/
+**/dist/
+**/out/
+**/.next/
+**/.cache/
+.eslintcache
+*.tsbuildinfo
+coverage/
+**/.nyc_output/
+
+# Logs
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+.pnpm-debug.log*
+
+# IDE & OS
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Nested app git metadata (apps have their own remotes — keep local .git intact)
+al-salam-islamic-centre/.git/
+cms-al-salam-islamic-centre/.git/
+**/.git.__markaz_bak__/
+
+# Local / tooling
+.ipynb_checkpoints/
+*.local
+.vercel/
+*.zip
+*.tar
+*.tar.gz
+*.tgz
+*.pack
+
+# Scraped site dump (not source)
+scripts/markazalsalam_crawl/output/
