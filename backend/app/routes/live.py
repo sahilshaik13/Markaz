@@ -9,7 +9,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth_utils import optional_user, require_admin
-from app.db import get_sb
+from app.db import get_sb, sb_row, sb_rows
 
 router = APIRouter(tags=["live"])
 
@@ -111,13 +111,16 @@ def _public_live_row(row: dict[str, Any]) -> dict[str, Any]:
 
 @router.get("/live-classes")
 def list_live_classes(user: Optional[dict] = Depends(optional_user)):
-    sb = get_sb()
-    rows = sb.table("live_classes").select("*").order("starts_at").execute().data or []
+    rows = sb_rows(lambda: get_sb().table("live_classes").select("*").order("starts_at"))
     if user:
-        profile = (
-            sb.table("profiles").select("gender").eq("id", user["profile_id"]).single().execute().data
+        profile = sb_row(
+            lambda: get_sb()
+            .table("profiles")
+            .select("gender")
+            .eq("id", user["profile_id"])
+            .limit(1)
         )
-        pg = (profile.get("gender") or "male").lower()
+        pg = ((profile or {}).get("gender") or "male").lower()
         filtered = []
         for r in rows:
             aud = r.get("audience") or "Mixed"

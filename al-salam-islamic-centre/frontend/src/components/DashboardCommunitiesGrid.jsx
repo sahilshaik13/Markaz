@@ -2,13 +2,17 @@ import React, { useMemo } from "react";
 import { LayoutGroup, motion } from "framer-motion";
 import DashboardCommunityCard from "@/components/DashboardCommunityCard";
 
+/** Duration ease — springs overshoot and read as jolts against CSS grid. */
 const layoutTransition = {
-  type: "spring",
-  stiffness: 300,
-  damping: 32,
-  mass: 0.9,
+  layout: { duration: 0.4, ease: [0.22, 1, 0.36, 1] },
 };
 
+/**
+ * Grid track auto-sizing was the jolt: changing columns (2→3) + auto rows
+ * snaps boxes natively, so FLIP never gets a clean start/end. Keep the
+ * column template identical collapsed/expanded; only cell placement changes
+ * (via CSS at xl+). Each card shell uses `layout` for transform FLIP.
+ */
 export default function DashboardCommunitiesGrid({
   communities = [],
   expandedCommunityId,
@@ -27,51 +31,50 @@ export default function DashboardCommunitiesGrid({
     return null;
   }
 
+  const gridClass = [
+    "dashboard-communities-grid",
+    isMobile ? "is-mobile grid grid-cols-2 gap-3 items-start" : "grid grid-cols-2 xl:grid-cols-3 gap-5 items-start",
+    isExpandedMode ? "is-expanded" : "",
+  ]
+    .filter(Boolean)
+    .join(" ");
+
   return (
     <LayoutGroup id={`dashboard-communities-${variant}`}>
       <div
-        className={
-          isMobile
-            ? "grid grid-cols-2 gap-3 items-start"
-            : isExpandedMode
-              ? "grid grid-cols-3 gap-5 items-start"
-              : "grid grid-cols-2 xl:grid-cols-3 gap-5 items-start"
+        className={gridClass}
+        style={
+          isExpandedMode
+            ? { ["--dash-others"]: String(othersCount) }
+            : undefined
         }
       >
         {communities.map((c, index) => {
           const isExpanded = c.id === expandedCommunityId;
           const otherIndex = others.findIndex((o) => o.id === c.id);
+          const sideRow = otherIndex >= 0 ? otherIndex + 1 : index + 1;
 
-          let placement = {};
-          let shellClass = "";
-
-          if (isMobile) {
-            if (isExpandedMode && isExpanded) {
-              shellClass = "col-span-2";
-              placement = { order: -1 };
-            } else {
-              placement = { order: index };
-            }
-          } else if (isExpandedMode) {
-            if (isExpanded) {
-              placement = {
-                gridColumn: "1 / span 2",
-                gridRow: `1 / span ${othersCount}`,
-              };
-            } else {
-              placement = {
-                gridColumn: 3,
-                gridRow: otherIndex + 1,
-              };
-            }
+          let shellClass = "dashboard-community-shell min-w-0";
+          if (isMobile && isExpandedMode && isExpanded) {
+            shellClass += " col-span-2";
+          } else if (!isMobile && isExpandedMode) {
+            shellClass += isExpanded
+              ? " dashboard-community-shell--expanded max-xl:col-span-2"
+              : " dashboard-community-shell--side";
           }
 
           return (
             <motion.div
               key={c.id}
-              layout="position"
-              className={shellClass || undefined}
-              style={placement}
+              layout
+              className={shellClass}
+              style={
+                !isMobile && isExpandedMode && !isExpanded
+                  ? { ["--dash-side-row"]: String(sideRow) }
+                  : isMobile
+                    ? { order: isExpandedMode && isExpanded ? -1 : index }
+                    : undefined
+              }
               transition={layoutTransition}
             >
               <DashboardCommunityCard

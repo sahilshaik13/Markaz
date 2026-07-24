@@ -55,6 +55,11 @@ const iconMap = {
   mosque: BookOpen,
 };
 
+/**
+ * Expand content mounts instantly — Framer `layout` on the card shell owns
+ * size+position FLIP. A nested height:"auto" animation was reflowing every
+ * frame and fighting sibling FLIP (visible as jolts).
+ */
 export default function DashboardCommunityCard({ community, expanded, onToggle, variant = "desktop" }) {
   const navigate = useNavigate();
   const { t, l } = useApp();
@@ -69,7 +74,7 @@ export default function DashboardCommunityCard({ community, expanded, onToggle, 
   return (
     <div
       data-testid={`community-card-${community.id}`}
-      className={`bg-white border border-gray-100 shadow-sm overflow-hidden flex flex-col transition-shadow hover:shadow-md ${
+      className={`relative bg-white border border-gray-100 shadow-sm overflow-hidden flex flex-col transition-shadow hover:shadow-md ${
         isMobile ? "rounded-2xl" : "rounded-[1.5em]"
       }`}
     >
@@ -80,8 +85,19 @@ export default function DashboardCommunityCard({ community, expanded, onToggle, 
         aria-expanded={expanded}
         className="w-full text-start flex flex-col"
       >
-        <div className={`relative w-full overflow-hidden bg-brand-surface-soft ${isMobile ? "h-24" : "h-32"}`}>
-          <img src={banner} alt="" className="w-full h-full object-cover" />
+        <div
+          className={`relative w-full shrink-0 overflow-hidden bg-brand-surface-soft ${
+            isMobile ? "h-24" : "h-32"
+          }`}
+        >
+          <img
+            src={banner}
+            alt=""
+            width={640}
+            height={isMobile ? 96 : 128}
+            decoding="async"
+            className="absolute inset-0 h-full w-full object-cover"
+          />
           <div
             className={`absolute bottom-2 start-2 ${accent.iconBg} text-brand-dark flex items-center justify-center shadow-sm ${
               isMobile ? "w-9 h-9 rounded-lg" : "w-12 h-12 rounded-xl"
@@ -98,7 +114,7 @@ export default function DashboardCommunityCard({ community, expanded, onToggle, 
           <ChevronDown
             size={isMobile ? 14 : 18}
             strokeWidth={1.5}
-            className={`absolute top-2 end-2 text-brand-dark/50 bg-white/80 rounded-full p-0.5 transition-transform duration-500 ${
+            className={`absolute top-2 end-2 text-brand-dark/50 bg-white/80 rounded-full p-0.5 transition-transform duration-300 ${
               expanded ? "rotate-180" : ""
             }`}
           />
@@ -133,104 +149,106 @@ export default function DashboardCommunityCard({ community, expanded, onToggle, 
         </div>
       </button>
 
-      <div
-        className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-          expanded ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
-        }`}
-        aria-hidden={!expanded}
-      >
-        <div className={`overflow-hidden min-h-0 ${expanded ? "" : "pointer-events-none"}`}>
-          <div
-            data-testid={`community-courses-${community.id}`}
-            data-open={expanded}
-            className={`border-t border-gray-100 bg-brand-surface/90 ${isMobile ? "px-2.5 pb-2.5 pt-2" : "px-4 pb-4 pt-3"}`}
-          >
-            {courses.length === 0 ? (
-              <p className={`text-brand-dark/50 ${isMobile ? "text-[10px] px-1 py-2" : "text-xs px-1 py-3"}`}>
-                No courses yet
-              </p>
-            ) : (
-              <div className="space-y-2">
-                {courses.map((course, index) => {
-                  const courseAccent = courseAccents[course.accent] ?? courseAccents.green;
-                  const progress = getCourseProgress(course.id);
-                  const next = getContinueTarget(course.id);
-                  const CourseIcon = iconMap[course.icon] ?? BookOpen;
-                  const started = hasStartedCourse(course.id);
-                  const openCourse = () => {
-                    const event = started ? "resume_course" : "start_course";
-                    studentApi.trackClick({
-                      event,
-                      target_type: "course",
-                      target_id: course.id,
-                      path: window.location.pathname,
-                      meta: { community_id: community.id },
-                    });
-                    if (!started) markCourseStarted(course.id);
-                    navigate(`/course/${course.id}`);
-                  };
+      {expanded ? (
+        <div
+          data-testid={`community-courses-${community.id}`}
+          data-open={expanded}
+          className={`border-t border-gray-100 bg-brand-surface/90 ${
+            isMobile ? "px-2.5 pb-2.5 pt-2" : "px-4 pb-4 pt-3"
+          }`}
+        >
+          {courses.length === 0 ? (
+            <p className={`text-brand-dark/50 ${isMobile ? "text-[10px] px-1 py-2" : "text-xs px-1 py-3"}`}>
+              No courses yet
+            </p>
+          ) : (
+            <div className="space-y-2">
+              {courses.map((course) => {
+                const courseAccent = courseAccents[course.accent] ?? courseAccents.green;
+                const progress = getCourseProgress(course.id);
+                const next = getContinueTarget(course.id);
+                const CourseIcon = iconMap[course.icon] ?? BookOpen;
+                const started = hasStartedCourse(course.id);
+                const openCourse = () => {
+                  const event = started ? "resume_course" : "start_course";
+                  studentApi.trackClick({
+                    event,
+                    target_type: "course",
+                    target_id: course.id,
+                    path: window.location.pathname,
+                    meta: { community_id: community.id },
+                  });
+                  if (!started) markCourseStarted(course.id);
+                  navigate(`/course/${course.id}`);
+                };
 
-                  return (
-                    <div
-                      key={course.id}
-                      data-testid={`community-course-${community.id}-${course.id}`}
-                      className={`bg-white border border-brand-gray-2/80 rounded-xl transition-all duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] ${
-                        isMobile ? "p-2.5" : "p-3"
-                      } ${expanded ? "opacity-100 translate-y-0" : "opacity-0 translate-y-2"}`}
-                      style={{
-                        transitionDelay: expanded ? `${80 + index * 70}ms` : "0ms",
-                      }}
-                    >
-                      <div className="flex items-start gap-2.5">
-                        <div
-                          className={`${isMobile ? "w-8 h-8 rounded-lg" : "w-10 h-10 rounded-lg"} ${
-                            courseAccent.iconBg
-                          } flex items-center justify-center shrink-0 text-brand-dark`}
+                return (
+                  <div
+                    key={course.id}
+                    data-testid={`community-course-${community.id}-${course.id}`}
+                    className={`bg-white border border-brand-gray-2/80 rounded-xl ${
+                      isMobile ? "p-2.5" : "p-3"
+                    }`}
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <div
+                        className={`${isMobile ? "w-8 h-8 rounded-lg" : "w-10 h-10 rounded-lg"} ${
+                          courseAccent.iconBg
+                        } flex items-center justify-center shrink-0 text-brand-dark`}
+                      >
+                        {course.icon === "arabic" ? (
+                          <span className="font-arabic font-bold text-sm">الله</span>
+                        ) : (
+                          <CourseIcon size={isMobile ? 14 : 16} strokeWidth={1.6} />
+                        )}
+                      </div>
+                      <div className="min-w-0 flex-1">
+                        <h4
+                          className={`font-bold text-brand-dark leading-tight ${
+                            isMobile ? "text-xs" : "text-sm"
+                          }`}
                         >
-                          {course.icon === "arabic" ? (
-                            <span className="font-arabic font-bold text-sm">الله</span>
-                          ) : (
-                            <CourseIcon size={isMobile ? 14 : 16} strokeWidth={1.6} />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-                          <h4 className={`font-bold text-brand-dark leading-tight ${isMobile ? "text-xs" : "text-sm"}`}>
-                            {l(course, "title")}
-                          </h4>
-                          {next?.title && (
-                            <p className={`text-brand-dark/50 line-clamp-1 ${isMobile ? "text-[10px]" : "text-xs"}`}>
-                              {t("nextTitle", { title: next.title })}
-                            </p>
-                          )}
-                          <div
-                            className={`w-full bg-brand-gray-2 rounded-full overflow-hidden mt-1.5 ${
-                              isMobile ? "h-1" : "h-1.5"
+                          {l(course, "title")}
+                        </h4>
+                        {next?.title && (
+                          <p
+                            className={`text-brand-dark/50 line-clamp-1 ${
+                              isMobile ? "text-[10px]" : "text-xs"
                             }`}
                           >
-                            <div
-                              className={`${courseAccent.barFill} h-full rounded-full`}
-                              style={{ width: `${progress?.percent ?? 0}%` }}
-                            />
-                          </div>
-                          <button
-                            type="button"
-                            data-testid={`resume-course-${community.id}-${course.id}-btn`}
-                            onClick={openCourse}
-                            className={`${courseAccent.btn} w-full mt-2 ${isMobile ? "py-1.5 text-[11px]" : "py-2 text-xs"}`}
-                          >
-                            <PlayCircle size={isMobile ? 12 : 14} strokeWidth={1.7} />{" "}
-                            {started ? t("resumeCourse") : t("startCourse")}
-                          </button>
+                            {t("nextTitle", { title: next.title })}
+                          </p>
+                        )}
+                        <div
+                          className={`w-full bg-brand-gray-2 rounded-full overflow-hidden mt-1.5 ${
+                            isMobile ? "h-1" : "h-1.5"
+                          }`}
+                        >
+                          <div
+                            className={`${courseAccent.barFill} h-full rounded-full`}
+                            style={{ width: `${progress?.percent ?? 0}%` }}
+                          />
                         </div>
+                        <button
+                          type="button"
+                          data-testid={`resume-course-${community.id}-${course.id}-btn`}
+                          onClick={openCourse}
+                          className={`${courseAccent.btn} w-full mt-2 ${
+                            isMobile ? "py-1.5 text-[11px]" : "py-2 text-xs"
+                          }`}
+                        >
+                          <PlayCircle size={isMobile ? 12 : 14} strokeWidth={1.7} />{" "}
+                          {started ? t("resumeCourse") : t("startCourse")}
+                        </button>
                       </div>
                     </div>
-                  );
-                })}
-              </div>
-            )}
-          </div>
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
-      </div>
+      ) : null}
     </div>
   );
 }

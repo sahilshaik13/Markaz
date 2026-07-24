@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth_utils import current_user
-from app.db import get_sb, sb_one
+from app.db import get_sb, sb_one, sb_row, sb_rows
 
 router = APIRouter(tags=["me"])
 
@@ -24,15 +24,20 @@ SEGREGATION_FIELDS = ("gender", "is_convert")
 
 @router.get("/me")
 def get_me(user: dict = Depends(current_user)):
-    sb = get_sb()
-    profile = sb.table("profiles").select("*").eq("id", user["profile_id"]).single().execute().data
-    memberships = (
-        sb.table("community_memberships")
+    profile = sb_row(
+        lambda: get_sb()
+        .table("profiles")
+        .select("*")
+        .eq("id", user["profile_id"])
+        .limit(1)
+    )
+    if not profile:
+        raise HTTPException(401, "Profile not found — please sign in again.")
+    memberships = sb_rows(
+        lambda: get_sb()
+        .table("community_memberships")
         .select("*, communities(*)")
         .eq("profile_id", user["profile_id"])
-        .execute()
-        .data
-        or []
     )
     locked = bool(profile.get("onboarding_complete"))
     return {

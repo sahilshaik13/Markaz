@@ -156,3 +156,20 @@ html[data-viewport="wide"].viewport-desktop {
     transform: none;
   }
 }
+
+/*
+ * Dashboard community cards — stable 3-col template at xl+.
+ * Placement remaps on expand WITHOUT changing grid-template-columns
+ * (changing columns was causing native track snaps / jolts).
+ */
+@media (min-width: 1280px) {
+  .dashboard-communities-grid.is-expanded > .dashboard-community-shell--expanded {
+    grid-column: 1 / span 2;
+    grid-row: 1 / span var(--dash-others, 1);
+  }
+
+  .dashboard-communities-grid.is-expanded > .dashboard-community-shell--side {
+    grid-column: 3;
+    grid-row: var(--dash-side-row, auto);
+  }
+}

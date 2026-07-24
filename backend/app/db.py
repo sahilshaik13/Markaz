@@ -43,6 +43,24 @@ def sb_data(result: Any) -> Any:
     return getattr(result, "data", None)
 
 
+def sb_rows(build_query, *, retries: int = 3) -> list:
+    """Execute a list query; never raise AttributeError if execute() returns None."""
+    data = sb_data(sb_execute(build_query, retries=retries))
+    if data is None:
+        return []
+    return data if isinstance(data, list) else [data]
+
+
+def sb_row(build_query, *, retries: int = 3) -> Optional[dict]:
+    """Execute a maybe-single style query; return dict or None."""
+    data = sb_data(sb_execute(build_query, retries=retries))
+    if not data:
+        return None
+    if isinstance(data, list):
+        return data[0] if data else None
+    return data if isinstance(data, dict) else None
+
+
 def _is_transient(exc: BaseException) -> bool:
     msg = f"{type(exc).__name__}: {exc}"
     return any(t.lower() in msg.lower() for t in _TRANSIENT)

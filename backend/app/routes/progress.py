@@ -6,7 +6,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel
 
 from app.auth_utils import current_user
-from app.db import get_sb, sb_one
+from app.db import get_sb, sb_one, sb_rows
 
 router = APIRouter(tags=["progress"])
 
@@ -18,22 +18,25 @@ class CompleteLessonBody(BaseModel):
 
 @router.get("/progress")
 def get_progress(user: dict = Depends(current_user)):
-    sb = get_sb()
-    lessons = (
-        sb.table("lesson_progress").select("*").eq("profile_id", user["profile_id"]).execute().data or []
+    lessons = sb_rows(
+        lambda: get_sb()
+        .table("lesson_progress")
+        .select("*")
+        .eq("profile_id", user["profile_id"])
     )
-    tests = (
-        sb.table("test_submissions").select("*").eq("profile_id", user["profile_id"]).execute().data or []
+    tests = sb_rows(
+        lambda: get_sb()
+        .table("test_submissions")
+        .select("*")
+        .eq("profile_id", user["profile_id"])
     )
     started = {row["course_id"] for row in lessons if row.get("course_id")}
-    clicks = (
-        sb.table("click_events")
+    clicks = sb_rows(
+        lambda: get_sb()
+        .table("click_events")
         .select("target_id")
         .eq("profile_id", user["profile_id"])
         .eq("event", "start_course")
-        .execute()
-        .data
-        or []
     )
     for row in clicks:
         if row.get("target_id"):

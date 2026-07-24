@@ -15,7 +15,7 @@ from app.cache import (
     community_tree_key,
     invalidate_course,
 )
-from app.db import get_sb, sb_data, sb_execute, sb_one
+from app.db import get_sb, sb_data, sb_execute, sb_one, sb_row, sb_rows
 
 router = APIRouter(tags=["communities"])
 
@@ -75,19 +75,23 @@ def _suggest_score(profile: dict, community: dict) -> int:
 
 @router.get("/communities")
 def list_communities(user: Optional[dict] = Depends(optional_user)):
-    sb = get_sb()
-    rows = sb.table("communities").select("*").order("name").execute().data or []
+    rows = sb_rows(lambda: get_sb().table("communities").select("*").order("name"))
     suggested = []
-    memberships = set()
     if user:
-        profile = sb.table("profiles").select("*").eq("id", user["profile_id"]).single().execute().data
-        ms = (
-            sb.table("community_memberships")
+        profile = sb_row(
+            lambda: get_sb()
+            .table("profiles")
+            .select("*")
+            .eq("id", user["profile_id"])
+            .limit(1)
+        )
+        if not profile:
+            return {"communities": rows, "suggested_ids": []}
+        ms = sb_rows(
+            lambda: get_sb()
+            .table("community_memberships")
             .select("community_id,status")
             .eq("profile_id", user["profile_id"])
-            .execute()
-            .data
-            or []
         )
         memberships = {m["community_id"]: m["status"] for m in ms}
         ranked = sorted(rows, key=lambda c: _suggest_score(profile, c), reverse=True)
@@ -232,7 +236,15 @@ def join_community(community_id: str, user: dict = Depends(current_user)):
     community = sb_one(sb.table("communities").select("*").eq("id", community_id))
     if not community:
         raise HTTPException(404, "Community not found")
-    profile = sb.table("profiles").select("*").eq("id", user["profile_id"]).single().execute().data
+    profile = sb_row(
+        lambda: get_sb()
+        .table("profiles")
+        .select("*")
+        .eq("id", user["profile_id"])
+        .limit(1)
+    )
+    if not profile:
+        raise HTTPException(401, "Profile not found — please sign in again.")
     ok, reason = _can_join(profile, community)
     if not ok:
         raise HTTPException(403, reason)
