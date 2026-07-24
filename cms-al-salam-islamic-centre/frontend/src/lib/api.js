@@ -1,6 +1,7 @@
 import axios from 'axios';
 import { mockApi } from '@/lib/mockApi';
 import { resolveApiBase } from '@/lib/apiBase';
+import { emitCmsSessionExpired, isCmsAuthPublicPath } from '@/lib/session';
 
 const USE_MOCK = process.env.REACT_APP_USE_MOCK === 'true';
 
@@ -20,11 +21,20 @@ http.interceptors.request.use((config) => {
 http.interceptors.response.use(
   (res) => res,
   (err) => {
+    const status = err?.response?.status;
+    const url = String(err?.config?.url || '');
+    if (status === 401 && !url.includes('/auth/')) {
+      const onLogin =
+        typeof window !== 'undefined' && isCmsAuthPublicPath(window.location.pathname);
+      if (!onLogin) emitCmsSessionExpired();
+    }
     const detail = err?.response?.data?.detail;
     if (typeof detail === 'string') {
-      err.message = detail;
+      err.message = status === 401 ? 'Your session has ended. Please sign in again.' : detail;
     } else if (Array.isArray(detail)) {
       err.message = detail.map((d) => d.msg || JSON.stringify(d)).join(', ');
+    } else if (status === 401) {
+      err.message = 'Your session has ended. Please sign in again.';
     }
     return Promise.reject(err);
   }
@@ -35,6 +45,8 @@ function withFallback(httpFn, mockFn, label) {
     try {
       return await httpFn(...args);
     } catch (err) {
+      // Never mock over an expired session — let ProtectedRoute send user to login.
+      if (err?.response?.status === 401) throw err;
       console.warn(`[api] ${label} failed, using mock data:`, err?.message || err);
       if (typeof mockFn === 'function') return mockFn(...args);
       throw err;

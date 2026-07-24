@@ -5,8 +5,9 @@ import os
 from pathlib import Path
 
 from dotenv import load_dotenv
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
+from starlette.middleware.base import BaseHTTPMiddleware
 
 # Load root .env then backend/.env
 ROOT = Path(__file__).resolve().parent.parent
@@ -14,6 +15,7 @@ load_dotenv(ROOT / ".env")
 load_dotenv(Path(__file__).parent / ".env")
 
 from app.db import ensure_schema, get_sb, seed_if_empty  # noqa: E402
+from app.http_cache import cache_control_for  # noqa: E402
 from app.routes import (  # noqa: E402
     auth,
     bunny,
@@ -61,6 +63,22 @@ app.add_middleware(
     allow_headers=["*"],
     expose_headers=["*"],
 )
+
+
+class CacheControlMiddleware(BaseHTTPMiddleware):
+    """Edge-friendly Cache-Control for public GETs; never cache authed / per-user routes."""
+
+    async def dispatch(self, request: Request, call_next):
+        response = await call_next(request)
+        if request.method == "GET":
+            has_auth = bool(request.headers.get("authorization"))
+            response.headers["Cache-Control"] = cache_control_for(
+                request.url.path, has_auth=has_auth
+            )
+        return response
+
+
+app.add_middleware(CacheControlMiddleware)
 
 app.include_router(auth.router, prefix="/api")
 app.include_router(me.router, prefix="/api")

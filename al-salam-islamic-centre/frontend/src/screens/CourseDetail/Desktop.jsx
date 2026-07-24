@@ -14,6 +14,7 @@ import {
 } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import CoursePathTracker, { CourseModuleProgressBadge } from "@/components/CoursePathTracker";
+import { CourseDetailSkeleton } from "@/components/LoadingSkeletons";
 import { useApp } from "@/context/AppContext";
 import { useCourseDetailScreen } from "@/hooks/useCourseDetailScreen";
 
@@ -42,9 +43,7 @@ export default function CourseDetailDesktop() {
     return (
       <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="course-detail-screen">
         <DashboardHeader />
-        <main className="flex-grow max-w-[1280px] mx-auto w-full px-10 py-12">
-          <p className="text-brand-dark/55">Loading course…</p>
-        </main>
+        <CourseDetailSkeleton />
       </div>
     );
   }
@@ -53,7 +52,7 @@ export default function CourseDetailDesktop() {
     return (
       <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="course-detail-screen">
         <DashboardHeader />
-        <main className="flex-grow max-w-[1280px] mx-auto w-full px-10 py-12">
+        <main className="app-shell flex-grow py-10 sm:py-12">
           <p className="text-red-600 mb-4">{error || "Course not found"}</p>
           <button type="button" className="btn-pill green" onClick={() => navigate("/dashboard")}>
             {t("backDashboard")}
@@ -67,7 +66,7 @@ export default function CourseDetailDesktop() {
     <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="course-detail-screen">
       <DashboardHeader />
 
-      <main className="flex-grow max-w-[1280px] mx-auto w-full px-10 py-12">
+      <main className="app-shell flex-grow py-10 sm:py-12">
         <div className="flex items-center gap-5 text-sm mb-6 flex-wrap">
           <a
             href="/dashboard"

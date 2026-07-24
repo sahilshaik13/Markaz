@@ -3,12 +3,23 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 const ViewportContext = createContext({
   isMobile: false,
   isLaptop: false,
+  isDesktop: false,
+  isWide: false,
+  tier: 'desktop',
   width: 1024,
 });
 
 const MOBILE_MAX = 1023;
 const LAPTOP_MAX = 1399;
+const DESKTOP_MAX = 1599;
 const RESIZE_DEBOUNCE_MS = 120;
+
+function getTier(width) {
+  if (width <= MOBILE_MAX) return 'mobile';
+  if (width <= LAPTOP_MAX) return 'laptop';
+  if (width <= DESKTOP_MAX) return 'desktop';
+  return 'wide';
+}
 
 export const ViewportProvider = ({ children }) => {
   const [width, setWidth] = useState(typeof window !== 'undefined' ? window.innerWidth : 1024);
@@ -29,19 +40,22 @@ export const ViewportProvider = ({ children }) => {
     };
   }, []);
 
-  const isMobile = width <= MOBILE_MAX;
-  const isLaptop = !isMobile && width <= LAPTOP_MAX;
+  const tier = getTier(width);
+  const isMobile = tier === 'mobile';
+  const isLaptop = tier === 'laptop';
+  const isDesktop = tier === 'desktop';
+  const isWide = tier === 'wide';
 
   useEffect(() => {
     const root = document.documentElement;
-    root.dataset.viewport = isMobile ? 'mobile' : isLaptop ? 'laptop' : 'desktop';
+    root.dataset.viewport = tier;
     return () => {
       delete root.dataset.viewport;
     };
-  }, [isMobile, isLaptop]);
+  }, [tier]);
 
   return (
-    <ViewportContext.Provider value={{ isMobile, isLaptop, width }}>
+    <ViewportContext.Provider value={{ isMobile, isLaptop, isDesktop, isWide, tier, width }}>
       {children}
     </ViewportContext.Provider>
   );

@@ -14,7 +14,7 @@ Generated inventory of `backend/app` (22 files).
 | ↳ symbols | `def bunny_configured`, `def library_id`, `def cdn_hostname`, `def pull_zone`, `def _access_key`, `def public_config`, `def thumbnail_url`, `def embed_url`, `def enrich_video`, `async def stream_request` |
 | ↳ note | """Bunny Stream API client (server-side only).""" |
 | `backend/app/db.py` | Supabase client and schema ensure |
-| ↳ size | 4457 bytes; suffix `.py` |
+| ↳ size | 5454 bytes; suffix `.py` |
 | ↳ symbols | `def get_sb`, `def reset_sb`, `def sb_data`, `def _is_transient`, `def sb_execute`, `def sb_one`, `def _database_url`, `def ensure_schema`, `def seed_if_empty` |
 | `backend/app/query.py` | Shared query helpers |
 | ↳ size | 595 bytes; suffix `.py` |
@@ -58,7 +58,7 @@ Generated inventory of `backend/app` (22 files).
 | ↳ symbols | `def storage_config`, `def list_media`, `async def upload_media`, `def delete_media`, `route GET /storage/config`, `route GET /media`, `route POST /media/upload`, `route DELETE /media` |
 | ↳ note | """Materials media library — Supabase Storage (S3). Videos are not accepted here.""" |
 | `backend/app/routes/stubs.py` | FastAPI route module: stubs |
-| ↳ size | 6884 bytes; suffix `.py` |
+| ↳ size | 7058 bytes; suffix `.py` |
 | ↳ symbols | `def invites`, `def grading_pending`, `def grading_stats`, `def settings`, `def save_settings`, `def overview_stats`, `def translate`, `route GET /invites`, `route GET /grading/pending`, `route GET /grading/stats`, `route GET /settings`, `route POST /settings`, `route GET /overview/stats`, `route POST /translate` |
 | ↳ note | """Lightweight stubs so CMS screens that we hide still don't 500.""" |
 | `backend/app/routes/tests.py` | FastAPI route module: tests |
@@ -100,7 +100,7 @@ Generated inventory of `backend` (25 files).
 | ↳ symbols | `def bunny_configured`, `def library_id`, `def cdn_hostname`, `def pull_zone`, `def _access_key`, `def public_config`, `def thumbnail_url`, `def embed_url`, `def enrich_video`, `async def stream_request` |
 | ↳ note | """Bunny Stream API client (server-side only).""" |
 | `backend/app/db.py` | Supabase client and schema ensure |
-| ↳ size | 4457 bytes; suffix `.py` |
+| ↳ size | 5454 bytes; suffix `.py` |
 | ↳ symbols | `def get_sb`, `def reset_sb`, `def sb_data`, `def _is_transient`, `def sb_execute`, `def sb_one`, `def _database_url`, `def ensure_schema`, `def seed_if_empty` |
 | `backend/app/query.py` | Shared query helpers |
 | ↳ size | 595 bytes; suffix `.py` |
@@ -144,7 +144,7 @@ Generated inventory of `backend` (25 files).
 | ↳ symbols | `def storage_config`, `def list_media`, `async def upload_media`, `def delete_media`, `route GET /storage/config`, `route GET /media`, `route POST /media/upload`, `route DELETE /media` |
 | ↳ note | """Materials media library — Supabase Storage (S3). Videos are not accepted here.""" |
 | `backend/app/routes/stubs.py` | FastAPI route module: stubs |
-| ↳ size | 6884 bytes; suffix `.py` |
+| ↳ size | 7058 bytes; suffix `.py` |
 | ↳ symbols | `def invites`, `def grading_pending`, `def grading_stats`, `def settings`, `def save_settings`, `def overview_stats`, `def translate`, `route GET /invites`, `route GET /grading/pending`, `route GET /grading/stats`, `route GET /settings`, `route POST /settings`, `route GET /overview/stats`, `route POST /translate` |
 | ↳ note | """Lightweight stubs so CMS screens that we hide still don't 500.""" |
 | `backend/app/routes/tests.py` | FastAPI route module: tests |
@@ -168,7 +168,7 @@ Generated inventory of `backend` (25 files).
 | ↳ size | 13792 bytes; suffix `.py` |
 | ↳ symbols | `def _chunk`, `def _upsert`, `def _ensure_columns`, `def _normalize_illustration`, `def _live_starts`, `def _audience_for`, `def _map_question`, `def import_seed` |
 | `backend/server.py` | FastAPI application entrypoint |
-| ↳ size | 3538 bytes; suffix `.py` |
+| ↳ size | 3644 bytes; suffix `.py` |
 | ↳ symbols | `def on_startup`, `def root`, `def health` |
 | ↳ note | """Markaz shared demo API — Supabase-backed FastAPI BFF.""" |
 

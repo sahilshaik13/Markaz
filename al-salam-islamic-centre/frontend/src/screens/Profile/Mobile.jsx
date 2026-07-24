@@ -26,7 +26,7 @@ import { useDashboardData } from "@/hooks/useDashboardData";
 import { useProgress } from "@/context/ProgressContext";
 
 export default function ProfileMobile() {
-  const { user, isRTL, t, l } = useApp();
+  const { user, isRTL, t, l, logout } = useApp();
   const { getProfileStats } = useProgress();
   const { communities, loading } = useDashboardData();
   const profileStats = getProfileStats();
@@ -203,7 +203,10 @@ export default function ProfileMobile() {
               </p>
               <button
                 data-testid="logout-btn"
-                onClick={() => navigate("/login")}
+                onClick={() => {
+                  logout();
+                  navigate("/login", { replace: true });
+                }}
                 className="btn-pill pink py-2 px-4 text-xs w-full"
               >
                 Log out

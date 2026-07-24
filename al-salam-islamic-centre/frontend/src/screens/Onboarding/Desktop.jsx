@@ -72,7 +72,7 @@ export default function OnboardingDesktop() {
       <AuthHeader />
 
       <main className="flex-grow flex justify-center py-16 px-10 relative z-10">
-        <div className="w-full max-w-[1200px]">
+        <div className="app-shell w-full">
           <div className="bg-white rounded-[2em] shadow-[0_24px_60px_-32px_rgba(20,30,10,0.16)] border border-black/5 p-12" data-testid="onboarding-card">
             <h1 className="page-title mb-8">
               Set up your learning profile

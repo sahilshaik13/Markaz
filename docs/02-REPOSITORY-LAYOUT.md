@@ -11,6 +11,7 @@ Root: `Markaz` — monorepo holding CMS, student app, backend, and Supabase migr
 | `backend` | Directory |
 | `cms-al-salam-islamic-centre` | Directory |
 | `docs` | Directory |
+| `keepalive` | Directory |
 | `scripts` | Directory |
 | `supabase` | Directory |
 | `.env` | Local secrets (never commit) |
@@ -46,6 +47,7 @@ Root: `Markaz` — monorepo holding CMS, student app, backend, and Supabase migr
 | `backend/app/routes/users.py` | FastAPI route module: users |
 | `backend/app/seed.py` | Demo seed data when DB empty |
 | `backend/app/storage.py` | Supabase S3 materials storage helpers |
+| `backend/pyproject.toml` | Project file (.toml) |
 | `backend/README.md` | Project file (.md) |
 | `backend/requirements.txt` | Project file (.txt) |
 | `backend/scripts/bootstrap_db.py` | Supabase client and schema ensure |

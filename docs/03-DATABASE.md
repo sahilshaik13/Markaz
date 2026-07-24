@@ -13,6 +13,62 @@ The BFF uses the **service role** key; browser clients never hold DB secrets.
 | `004_bunny_video_id.sql` | Lesson `bunny_video_id` |
 | `005_lesson_materials.sql` | Lesson `materials` JSONB |
 
+## Current database structure (effective schema)
+
+This is the **live shape** after migrations `001`–`005`. Prefer this section when integrating or debugging.
+
+### Content hierarchy
+
+```
+communities
+  └── courses
+        └── chapters
+              ├── lessons  (video: bunny_video_id; files: materials[])
+              └── tests → test_questions
+```
+
+### Auth & people
+
+| Table | PK | Key columns | Relationships |
+|-------|-----|-------------|---------------|
+| `demo_accounts` | `uuid id` | `email` (unique), `password_hash`, `role` (`student`\|`admin`), `profile_id` | FK → `profiles.id` (ON DELETE SET NULL) |
+| `profiles` | `uuid id` | `email`, `display_name`, `gender`, `is_convert`, `language`, `onboarding_complete` | Referenced by memberships, progress, submissions |
+
+### Learning content
+
+| Table | PK | Key columns | Relationships |
+|-------|-----|-------------|---------------|
+| `communities` | `text id` | `name`/`name_ar`, `gender` (Mixed/Women Only/Men Only), `for_converts`, `approval_required` (always false), `status`, counts | Parent of courses, memberships, live |
+| `courses` | `text id` | `community_id`, `name`/`name_ar`, `pass_mark`, `order`, `status`, counts | FK → communities CASCADE |
+| `chapters` | `text id` | `course_id`, `name`/`name_ar`, `order`, `test_id`, `test_attached`, `status` | FK → courses CASCADE |
+| `lessons` | `text id` | `chapter_id`, titles, `content`, `order`, `duration_minutes`, `type`, `youtube`, `test_id`, **`bunny_video_id`**, **`materials` jsonb** | FK → chapters CASCADE |
+| `tests` | `text id` | `chapter_id`, `course_id`, `name`/`name_ar`, `pass_mark`, `grading_mode`, `status` | Soft links to chapter/course |
+| `test_questions` | `text id` | `test_id`, `type`, `prompt`/`prompt_ar`, `options` jsonb, `correct_answer` jsonb, `order`, `points` | FK → tests CASCADE |
+
+### Live, membership, progress
+
+| Table | PK | Key columns | Relationships |
+|-------|-----|-------------|---------------|
+| `live_classes` | `text id` | `title`/`title_ar`, `community_id`, `course_id`, `chapter_id`, `teacher_name`, `audience`, `starts_at`/`ends_at`, `status`, `meeting_url` | community/course SET NULL on delete |
+| `community_memberships` | `uuid id` | `profile_id`, `community_id`, `status` (`joined`\|`pending`\|`rejected`) | UNIQUE(profile_id, community_id); CASCADE both FKs |
+| `lesson_progress` | `uuid id` | `profile_id`, `course_id`, `lesson_id`, `status`, `completed_at` | UNIQUE(profile, course, lesson) |
+| `test_submissions` | `uuid id` | `profile_id`, `test_id`, `course_id`, `answers` jsonb, `score`, `passed` | CASCADE profile + test |
+
+### Settings & analytics
+
+| Table | PK | Key columns | Notes |
+|-------|-----|-------------|-------|
+| `academy_settings` | `text id` (default `default`) | `data` jsonb, `updated_at` | Singleton CMS settings document |
+| `click_events` | `uuid id` | `profile_id`, `event`, `target_type`, `target_id`, `path`, `meta` jsonb | Engagement from student app via BFF |
+| `schema_migrations` | `text filename` | `applied_at` | Tracks which SQL files the BFF has applied (startup) |
+
+### Storage (not Postgres tables)
+
+| Store | What | How referenced |
+|-------|------|----------------|
+| Supabase Storage bucket (default `materials`) | PDFs, docs, images | `lessons.materials[]` JSON refs via BFF |
+| Bunny Stream library | Lesson videos | `lessons.bunny_video_id` GUID |
+
 ## Entity relationship overview
 
 ```mermaid
@@ -29,6 +85,7 @@ erDiagram
   PROFILES ||--o{ TEST_SUBMISSIONS : submits
   TESTS ||--o{ TEST_SUBMISSIONS : receives
   COMMUNITIES ||--o{ LIVE_CLASSES : schedules
+  PROFILES ||--o{ CLICK_EVENTS : emits
 ```
 
 ## Roles
@@ -45,6 +102,10 @@ Teachers are **not** a product role in the current Markaz scope.
 - Gender on `profiles` and audience/gender on communities & live classes support segregation.
 - `approval_required` is forced false (auto-join only) after migration 002.
 - Videos: `lessons.bunny_video_id`; materials: `lessons.materials` JSON array of storage refs.
+
+## Migration SQL detail
+
+Full SQL sources and per-migration column fragments follow.
 
 ## Migration `001_init.sql`
 
@@ -640,3 +701,12 @@ Demo BFF uses the **service role** and enforces authorization in FastAPI. Do not
 - Deleting a community cascades courses (and further chapter/lesson trees via FKs).
 - Deleting a profile cascades memberships, lesson_progress, test_submissions.
 - `demo_accounts.profile_id` is `ON DELETE SET NULL` toward profiles; CMS user delete removes both account and profile deliberately in `users.py`.
+
+## How the BFF applies schema
+
+- On startup, `ensure_schema()` connects with `DATABASE_URL` when set.
+- It tracks applied files in `schema_migrations` so cold starts do **not** re-run every `.sql` file.
+- New `.sql` files under `supabase/migrations/` are applied once, then recorded.
+- Seed runs only when `communities` is empty (`seed_if_empty`).
+
+See also [15-PERFORMANCE.md](./15-PERFORMANCE.md) for free-tier latency notes.

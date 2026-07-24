@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app.auth_utils import require_admin
+from app.cache import invalidate_course
 from app.db import get_sb, sb_data, sb_execute, sb_one
 
 router = APIRouter(tags=["lessons"])
@@ -177,14 +178,38 @@ def save_lesson(lesson_id: str, body: SaveBody, _admin: dict = Depends(require_a
     data = sb_data(result) or []
     if not data:
         raise HTTPException(500, "Could not save lesson")
+    chapter = sb_one(
+        build=lambda: get_sb().table("chapters").select("id,course_id").eq("id", chapter_id)
+    )
+    course_id = (chapter or {}).get("course_id")
+    course = (
+        sb_one(build=lambda: get_sb().table("courses").select("id,community_id").eq("id", course_id))
+        if course_id
+        else None
+    )
+    invalidate_course(course_id, (course or {}).get("community_id"))
     return _public_lesson(data[0])
 
 
 @router.delete("/lessons/{lesson_id}")
 def delete_lesson(lesson_id: str, _admin: dict = Depends(require_admin)):
-    sb = get_sb()
-    existing = sb_one(sb.table("lessons").select("id").eq("id", lesson_id))
+    existing = sb_one(
+        build=lambda: get_sb().table("lessons").select("id,chapter_id").eq("id", lesson_id)
+    )
     if not existing:
         raise HTTPException(404, "Lesson not found")
-    sb.table("lessons").delete().eq("id", lesson_id).execute()
+    chapter_id = existing.get("chapter_id")
+    chapter = (
+        sb_one(build=lambda: get_sb().table("chapters").select("id,course_id").eq("id", chapter_id))
+        if chapter_id
+        else None
+    )
+    course_id = (chapter or {}).get("course_id")
+    course = (
+        sb_one(build=lambda: get_sb().table("courses").select("id,community_id").eq("id", course_id))
+        if course_id
+        else None
+    )
+    sb_execute(lambda: get_sb().table("lessons").delete().eq("id", lesson_id))
+    invalidate_course(course_id, (course or {}).get("community_id"))
     return {"ok": True, "id": lesson_id}

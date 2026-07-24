@@ -81,7 +81,7 @@ export const MobileShell = () => {
             />
             <m.aside
               initial={{ x: '-100%' }} animate={{ x: 0 }} exit={{ x: '-100%' }}
-              transition={{ duration: 0.3, ease: [0.22, 0.9, 0.3, 1] }}
+              transition={{ duration: 0.2, ease: [0.22, 0.9, 0.3, 1] }}
               className="fixed top-0 left-0 bottom-0 w-72 bg-white z-50 flex flex-col"
               data-testid="mobile-drawer"
             >

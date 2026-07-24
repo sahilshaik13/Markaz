@@ -26,7 +26,7 @@ import { useDashboardData } from "@/hooks/useDashboardData";
 import { useProgress } from "@/context/ProgressContext";
 
 export default function ProfileDesktop() {
-  const { user, isRTL } = useApp();
+  const { user, isRTL, logout } = useApp();
   const { getProfileStats } = useProgress();
   const { communities, loading } = useDashboardData();
   const profileStats = getProfileStats();
@@ -36,7 +36,7 @@ export default function ProfileDesktop() {
     <div className="page-surface min-h-screen flex flex-col bg-brand-surface" data-testid="profile-screen">
       <DashboardHeader />
 
-      <main className="max-w-[1200px] mx-auto w-full px-10 py-10 relative">
+      <main className="app-shell flex-grow py-8 sm:py-10 relative">
         <div className="mb-8 flex justify-between items-center w-full">
           <h1 className="page-title">Profile</h1>
           <button
@@ -201,7 +201,10 @@ export default function ProfileDesktop() {
               </p>
               <button
                 data-testid="logout-btn"
-                onClick={() => navigate("/login")}
+                onClick={() => {
+                  logout();
+                  navigate("/login", { replace: true });
+                }}
                 className="btn-pill pink py-2.5 px-5 text-sm w-full max-w-xs"
               >
                 Log out

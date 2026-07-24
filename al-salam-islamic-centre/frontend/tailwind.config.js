@@ -6,6 +6,8 @@ module.exports = {
     extend: {
       screens: {
         desktop: "768px",
+        laptop: "768px",
+        wide: "1536px",
       },
       fontFamily: {
         display: ['"Julius Sans One"', '"Cormorant Garamond"', "serif"],

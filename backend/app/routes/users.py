@@ -3,7 +3,7 @@ from __future__ import annotations
 
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 
 from app.auth_utils import require_admin
 from app.db import get_sb, sb_one
@@ -39,67 +39,64 @@ def _profile_map(profile_ids: list[str]) -> dict[str, dict]:
     return {p["id"]: p for p in profiles}
 
 
-def _student_progress(profile_id: str, community_ids: list[str]) -> tuple[int, int, int, str]:
-    """Return (percent, completed, total, label) for lessons in joined communities."""
-    sb = get_sb()
+def _lesson_totals_by_community(community_ids: list[str]) -> dict[str, set[str]]:
+    """Map community_id → set of published lesson ids (batched)."""
     if not community_ids:
-        return 0, 0, 0, "0/0 lessons"
-
+        return {}
+    sb = get_sb()
     courses = (
         sb.table("courses")
-        .select("id,status")
+        .select("id,community_id,status")
         .in_("community_id", community_ids)
         .execute()
         .data
         or []
     )
-    course_ids = [
-        c["id"]
-        for c in courses
-        if str(c.get("status") or "Published").lower() != "draft"
-    ]
+    course_to_community = {}
+    course_ids = []
+    for c in courses:
+        if str(c.get("status") or "Published").lower() == "draft":
+            continue
+        course_ids.append(c["id"])
+        course_to_community[c["id"]] = c["community_id"]
     if not course_ids:
-        return 0, 0, 0, "0/0 lessons"
+        return {cid: set() for cid in community_ids}
 
     chapters = (
-        sb.table("chapters").select("id").in_("course_id", course_ids).execute().data or []
+        sb.table("chapters").select("id,course_id").in_("course_id", course_ids).execute().data or []
     )
-    chapter_ids = [c["id"] for c in chapters]
-    if not chapter_ids:
-        return 0, 0, 0, "0/0 lessons"
+    chapter_to_community = {}
+    chapter_ids = []
+    for ch in chapters:
+        chapter_ids.append(ch["id"])
+        chapter_to_community[ch["id"]] = course_to_community.get(ch["course_id"])
 
     lessons = (
         sb.table("lessons")
-        .select("id,status")
+        .select("id,status,chapter_id")
         .in_("chapter_id", chapter_ids)
         .execute()
         .data
         or []
     )
-    lesson_ids = [
-        les["id"]
-        for les in lessons
-        if str(les.get("status") or "Published").lower() != "draft"
-    ]
-    total = len(lesson_ids)
-    if total == 0:
-        return 0, 0, 0, "0/0 lessons"
-
-    progress_rows = (
-        sb.table("lesson_progress")
-        .select("lesson_id")
-        .eq("profile_id", profile_id)
-        .execute()
-        .data
-        or []
-    )
-    done_set = {p["lesson_id"] for p in progress_rows}
-    completed = sum(1 for lid in lesson_ids if lid in done_set)
-    percent = round(100.0 * completed / total) if total else 0
-    return percent, completed, total, f"{completed}/{total} lessons"
+    out: dict[str, set[str]] = {cid: set() for cid in community_ids}
+    for les in lessons:
+        if str(les.get("status") or "Published").lower() == "draft":
+            continue
+        cid = chapter_to_community.get(les["chapter_id"])
+        if cid:
+            out.setdefault(cid, set()).add(les["id"])
+    return out
 
 
-def _student_row(account: dict, profile: Optional[dict], memberships: list[dict], communities: dict[str, dict]) -> dict:
+def _student_row(
+    account: dict,
+    profile: Optional[dict],
+    memberships: list[dict],
+    communities: dict[str, dict],
+    lesson_ids_by_community: dict[str, set[str]],
+    completed_by_profile: dict[str, set[str]],
+) -> dict:
     pid = account.get("profile_id")
     joined = [
         m
@@ -112,7 +109,16 @@ def _student_row(account: dict, profile: Optional[dict], memberships: list[dict]
         c = communities.get(cid) or {}
         community_list.append({"id": cid, "name": c.get("name") or cid})
     community_ids = [c["id"] for c in community_list]
-    percent, completed, total, label = _student_progress(pid, community_ids)
+
+    lesson_universe: set[str] = set()
+    for cid in community_ids:
+        lesson_universe |= lesson_ids_by_community.get(cid) or set()
+    total = len(lesson_universe)
+    done_set = completed_by_profile.get(pid) or set()
+    completed = sum(1 for lid in lesson_universe if lid in done_set)
+    percent = round(100.0 * completed / total) if total else 0
+    label = f"{completed}/{total} lessons"
+
     name = (profile or {}).get("display_name") or (account.get("email") or "").split("@")[0]
     return {
         "id": pid,
@@ -134,7 +140,12 @@ def _student_row(account: dict, profile: Optional[dict], memberships: list[dict]
 
 
 @router.get("/students")
-def list_students(_admin: dict = Depends(require_admin)):
+def list_students(
+    response: Response,
+    _admin: dict = Depends(require_admin),
+    limit: Optional[int] = Query(None, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
     sb = get_sb()
     accounts = _accounts_by_role("student")
     profile_ids = [a["profile_id"] for a in accounts if a.get("profile_id")]
@@ -158,13 +169,43 @@ def list_students(_admin: dict = Depends(require_admin)):
         ):
             communities[c["id"]] = c
 
+    lesson_ids_by_community = _lesson_totals_by_community(community_ids)
+
+    completed_by_profile: dict[str, set[str]] = {pid: set() for pid in profile_ids}
+    if profile_ids:
+        progress_rows = (
+            sb.table("lesson_progress")
+            .select("profile_id,lesson_id")
+            .in_("profile_id", profile_ids)
+            .execute()
+            .data
+            or []
+        )
+        for row in progress_rows:
+            pid = row.get("profile_id")
+            lid = row.get("lesson_id")
+            if pid and lid:
+                completed_by_profile.setdefault(pid, set()).add(lid)
+
     out = []
     for acc in accounts:
         pid = acc.get("profile_id")
         if not pid:
             continue
-        out.append(_student_row(acc, profiles.get(pid), memberships, communities))
+        out.append(
+            _student_row(
+                acc,
+                profiles.get(pid),
+                memberships,
+                communities,
+                lesson_ids_by_community,
+                completed_by_profile,
+            )
+        )
     out.sort(key=lambda r: (r.get("name") or "").lower())
+    response.headers["X-Total-Count"] = str(len(out))
+    if limit is not None:
+        return out[offset : offset + limit]
     return out
 
 
@@ -175,20 +216,23 @@ def delete_student(profile_id: str, _admin: dict = Depends(require_admin)):
         sb.table("demo_accounts").select("*").eq("profile_id", profile_id).eq("role", "student")
     )
     if not account:
-        # Also allow delete by matching profile even if role row missing
         profile = sb_one(sb.table("profiles").select("id").eq("id", profile_id))
         if not profile:
             raise HTTPException(404, "Student not found")
     else:
         sb.table("demo_accounts").delete().eq("profile_id", profile_id).eq("role", "student").execute()
 
-    # Cascades should clear memberships/progress; delete profile explicitly
     sb.table("profiles").delete().eq("id", profile_id).execute()
     return {"ok": True, "id": profile_id}
 
 
 @router.get("/admins")
-def list_admins(_admin: dict = Depends(require_admin)):
+def list_admins(
+    response: Response,
+    _admin: dict = Depends(require_admin),
+    limit: Optional[int] = Query(None, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
     accounts = _accounts_by_role("admin")
     profile_ids = [a["profile_id"] for a in accounts if a.get("profile_id")]
     profiles = _profile_map(profile_ids)
@@ -207,6 +251,9 @@ def list_admins(_admin: dict = Depends(require_admin)):
             }
         )
     out.sort(key=lambda r: (r.get("name") or "").lower())
+    response.headers["X-Total-Count"] = str(len(out))
+    if limit is not None:
+        return out[offset : offset + limit]
     return out
 
 
@@ -225,7 +272,6 @@ def delete_admin(profile_id: str, admin: dict = Depends(require_admin)):
     return {"ok": True, "id": profile_id}
 
 
-# Keep empty teachers list so old CMS calls don't 500
 @router.get("/teachers")
 def list_teachers(_admin: dict = Depends(require_admin)):
     return []

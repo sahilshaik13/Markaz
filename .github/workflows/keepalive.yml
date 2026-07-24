@@ -1,0 +1,100 @@
+# Keep Supabase + Markaz API warm (primary keepalive).
+# Vercel Hobby cron is daily-only — keep it as a documented fallback in keepalive/.
+#
+# Required GitHub Actions secrets (repo Settings → Secrets):
+#   SUPABASE_URL                 e.g. https://xxxx.supabase.co
+#   SUPABASE_SERVICE_ROLE_KEY    service role key (or SUPABASE_ANON_KEY)
+#   MARKAZ_API_HEALTH_URL        e.g. https://your-api.vercel.app/api/health
+#
+# Optional:
+#   SUPABASE_ANON_KEY            used if SERVICE_ROLE is unset
+
+name: Keepalive
+
+on:
+  schedule:
+    # Every 8 minutes — under GitHub's practical rate limits, frequent enough for free-tier pause
+    - cron: "*/8 * * * *"
+  workflow_dispatch:
+
+concurrency:
+  group: keepalive
+  cancel-in-progress: true
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping Supabase REST + Markaz API health
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+          SUPABASE_ANON_KEY: ${{ secrets.SUPABASE_ANON_KEY }}
+          MARKAZ_API_HEALTH_URL: ${{ secrets.MARKAZ_API_HEALTH_URL }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          FAIL=0
+
+          if [ -z "${SUPABASE_URL:-}" ]; then
+            echo "::error::Missing secret SUPABASE_URL"
+            FAIL=1
+          fi
+
+          KEY="${SUPABASE_SERVICE_ROLE_KEY:-${SUPABASE_ANON_KEY:-}}"
+          if [ -z "$KEY" ]; then
+            echo "::error::Missing secret SUPABASE_SERVICE_ROLE_KEY (or SUPABASE_ANON_KEY)"
+            FAIL=1
+          fi
+
+          if [ -z "${MARKAZ_API_HEALTH_URL:-}" ]; then
+            echo "::error::Missing secret MARKAZ_API_HEALTH_URL"
+            FAIL=1
+          fi
+
+          if [ "$FAIL" -ne 0 ]; then
+            exit 1
+          fi
+
+          # --- Supabase: light REST select (wakes paused free projects) ---
+          SB_URL="${SUPABASE_URL%/}/rest/v1/communities?select=id&limit=1"
+          echo "Pinging Supabase: $SB_URL"
+          HTTP_SB=$(curl -sS -o /tmp/sb-body.txt -w "%{http_code}" \
+            -H "apikey: $KEY" \
+            -H "Authorization: Bearer $KEY" \
+            -H "Accept: application/json" \
+            --max-time 25 \
+            "$SB_URL" || echo "000")
+          echo "Supabase HTTP $HTTP_SB"
+          cat /tmp/sb-body.txt || true
+          echo
+          if [ "$HTTP_SB" != "200" ]; then
+            echo "::error::Supabase ping failed (HTTP $HTTP_SB)"
+            FAIL=1
+          fi
+
+          # --- Markaz API health ---
+          echo "Pinging API: $MARKAZ_API_HEALTH_URL"
+          HTTP_API=$(curl -sS -o /tmp/api-body.txt -w "%{http_code}" \
+            --max-time 45 \
+            "$MARKAZ_API_HEALTH_URL" || echo "000")
+          echo "API HTTP $HTTP_API"
+          cat /tmp/api-body.txt || true
+          echo
+          if [ "$HTTP_API" != "200" ]; then
+            echo "::error::Markaz API health failed (HTTP $HTTP_API)"
+            FAIL=1
+          else
+            # Prefer JSON ok:true when present
+            if grep -q '"ok"[[:space:]]*:[[:space:]]*false' /tmp/api-body.txt 2>/dev/null; then
+              echo "::error::Markaz API reported ok:false"
+              FAIL=1
+            fi
+          fi
+
+          if [ "$FAIL" -ne 0 ]; then
+            echo "::error::Keepalive failed — infra may be cold or misconfigured"
+            exit 1
+          fi
+          echo "Keepalive OK"

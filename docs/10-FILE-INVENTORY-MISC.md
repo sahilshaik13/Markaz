@@ -39,8 +39,8 @@ Generated inventory of `scripts` (7 files).
 | ↳ symbols | `def write`, `def route_handbook`, `def client_handbook`, `def main` |
 | ↳ note | #!/usr/bin/env python3 |
 | `scripts/generate-docs.py` | Python module: generate-docs |
-| ↳ size | 60590 bytes; suffix `.py` |
-| ↳ symbols | `def read`, `def write`, `def role_for`, `def walk_files`, `def inventory_md`, `def parse_create_tables`, `def parse_alters`, `def openapi_docs`, `def database_md`, `def overview_md`, `def repo_layout_md`, `def cms_md`, `def student_md`, `def data_flows_md`, `def env_ops_md`, `def extract_symbols`, `def source_listing_md`, `def flatten_json_keys`, `def i18n_md`, `def package_deps_md`, `def index_md`, `def main` |
+| ↳ size | 68999 bytes; suffix `.py` |
+| ↳ symbols | `def read`, `def write`, `def role_for`, `def walk_files`, `def inventory_md`, `def parse_create_tables`, `def parse_alters`, `def openapi_docs`, `def database_md`, `def performance_md`, `def overview_md`, `def repo_layout_md`, `def cms_md`, `def student_md`, `def data_flows_md`, `def env_ops_md`, `def extract_symbols`, `def source_listing_md`, `def flatten_json_keys`, `def i18n_md`, `def package_deps_md`, `def index_md`, `def main` |
 | ↳ note | #!/usr/bin/env python3 |
 | `scripts/markazalsalam_crawl/crawl_site.py` | Python module: crawl_site |
 | ↳ size | 33038 bytes; suffix `.py` |

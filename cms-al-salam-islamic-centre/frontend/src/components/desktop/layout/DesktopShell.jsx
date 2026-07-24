@@ -1,6 +1,16 @@
 import React, { Suspense } from 'react';
 import { useLocation, Outlet } from 'react-router-dom';
-import { LayoutGrid, BookOpen, Video, ClipboardCheck, ChevronDown, Clapperboard, Users } from 'lucide-react';
+import {
+  LayoutGrid,
+  BookOpen,
+  Video,
+  ClipboardCheck,
+  ChevronDown,
+  Clapperboard,
+  Users,
+  LogOut,
+  LayoutTemplate,
+} from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
@@ -11,6 +21,13 @@ import { useLang } from '@/contexts/LangContext';
 import { PageTransition } from '@/components/shared/PageTransition';
 import { PageLoader } from '@/components/shared/PageLoader';
 import { useAppNavigate } from '@/hooks/useAppNavigate';
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from '@/components/ui/dropdown-menu';
 
 const NAV = [
   { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
@@ -21,11 +38,80 @@ const NAV = [
   { to: '/academy/tests', icon: ClipboardCheck, key: 'testsGrading' },
 ];
 
+function UserMenu({ variant = 'sidebar' }) {
+  const { t } = useTranslation();
+  const navigate = useAppNavigate();
+  const { user, logout } = useAuth();
+
+  const handleLogout = () => {
+    logout();
+    navigate('/login', { replace: true });
+  };
+
+  const triggerClass =
+    variant === 'sidebar'
+      ? 'w-full flex items-center justify-between cursor-pointer hover:bg-white/70 p-2 rounded-xl transition-colors'
+      : 'flex items-center gap-2 cursor-pointer hover:bg-[var(--surface-container)] px-2 py-1.5 rounded-lg transition-colors';
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button type="button" className={triggerClass} data-testid={`user-menu-${variant}`}>
+          {variant === 'sidebar' ? (
+            <>
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-10 h-10 rounded-full bg-[var(--mas-secondary)] text-[var(--brand-pink)] flex items-center justify-center font-bold text-sm shrink-0">
+                  {user?.initials || 'MA'}
+                </div>
+                <div className="text-left leading-tight min-w-0">
+                  <p className="font-semibold text-sm text-[var(--ink)] truncate">
+                    {user?.name || 'Markaz Admin'}
+                  </p>
+                  <p className="text-xs text-[var(--ink-soft)]">Admin</p>
+                </div>
+              </div>
+              <ChevronDown size={14} className="text-[var(--ink-soft)] shrink-0" />
+            </>
+          ) : (
+            <>
+              <div className="w-8 h-8 rounded-full bg-[var(--mas-lightblue)] text-[var(--mas-dark)] flex items-center justify-center font-bold text-xs border border-[var(--mas-lightblue)]">
+                {user?.initials || 'MA'}
+              </div>
+              <span className="font-medium text-sm text-[var(--ink)]">{user?.name || 'Markaz Admin'}</span>
+              <ChevronDown size={12} className="text-[var(--ink-soft)]" />
+            </>
+          )}
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent
+        align={variant === 'sidebar' ? 'start' : 'end'}
+        side={variant === 'sidebar' ? 'top' : 'bottom'}
+        className="min-w-[11rem] rounded-xl border-[var(--outline)]/50 bg-white p-1.5 shadow-md"
+      >
+        <DropdownMenuItem
+          className="cursor-pointer rounded-lg gap-2 text-sm"
+          onSelect={() => navigate('/app-selector')}
+        >
+          <LayoutTemplate size={15} />
+          {t('appSelector.title')}
+        </DropdownMenuItem>
+        <DropdownMenuSeparator className="bg-[var(--outline)]/40" />
+        <DropdownMenuItem
+          data-testid="logout-btn"
+          className="cursor-pointer rounded-lg gap-2 text-sm text-[var(--brand-pink)] focus:text-[var(--brand-pink)]"
+          onSelect={handleLogout}
+        >
+          <LogOut size={15} />
+          {t('nav.logout')}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
 export const DesktopShell = () => {
   const location = useLocation();
-  const navigate = useAppNavigate();
   const { t, i18n } = useTranslation();
-  const { user } = useAuth();
   const { dir } = useLang();
   const isAr = i18n.language === 'ar';
 
@@ -59,39 +145,14 @@ export const DesktopShell = () => {
         </nav>
 
         <div className="relative z-10 p-4 border-t border-[var(--outline)]/40 bg-white/50 backdrop-blur-sm">
-          <button
-            type="button"
-            onClick={() => navigate('/app-selector')}
-            className="w-full flex items-center justify-between cursor-pointer hover:bg-white/70 p-2 rounded-xl transition-colors"
-          >
-            <div className="flex items-center gap-3">
-              <div className="w-10 h-10 rounded-full bg-[var(--mas-secondary)] text-[var(--brand-pink)] flex items-center justify-center font-bold text-sm shrink-0">
-                {user?.initials || 'MA'}
-              </div>
-              <div className="text-left leading-tight">
-                <p className="font-semibold text-sm text-[var(--ink)]">{user?.name || 'Markaz Admin'}</p>
-                <p className="text-xs text-[var(--ink-soft)]">Admin</p>
-              </div>
-            </div>
-            <ChevronDown size={14} className="text-[var(--ink-soft)] shrink-0" />
-          </button>
+          <UserMenu variant="sidebar" />
         </div>
       </aside>
 
       <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
         <header className="h-12 shell-lg:h-14 shrink-0 border-b border-[var(--outline)]/40 bg-white/80 backdrop-blur-md flex items-center justify-end px-4 shell-lg:px-8 gap-3 shell-lg:gap-4">
           <LanguageToggle compact />
-          <button
-            type="button"
-            onClick={() => navigate('/app-selector')}
-            className="flex items-center gap-2 cursor-pointer hover:bg-[var(--surface-container)] px-2 py-1.5 rounded-lg transition-colors"
-          >
-            <div className="w-8 h-8 rounded-full bg-[var(--mas-lightblue)] text-[var(--mas-dark)] flex items-center justify-center font-bold text-xs border border-[var(--mas-lightblue)]">
-              {user?.initials || 'MA'}
-            </div>
-            <span className="font-medium text-sm text-[var(--ink)]">{user?.name || 'Markaz Admin'}</span>
-            <ChevronDown size={12} className="text-[var(--ink-soft)]" />
-          </button>
+          <UserMenu variant="header" />
         </header>
 
         <main className="flex-1 overflow-y-auto overflow-x-hidden relative" data-scroll-root>

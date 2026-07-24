@@ -115,7 +115,7 @@ export default function CommunitiesDesktop() {
       <CornerLeaf position="top-right" />
       <AuthHeader />
 
-      <main className="flex-grow max-w-[1200px] mx-auto w-full px-10 py-12 relative z-10">
+      <main className="app-shell flex-grow py-10 sm:py-12 relative z-10">
         <h1 className="page-title text-center mb-3">
           Communities
         </h1>

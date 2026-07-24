@@ -1,6 +1,6 @@
 # 10 — File Inventory: Student frontend/src
 
-Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
+Generated inventory of `al-salam-islamic-centre/frontend/src` (142 files).
 
 | Path | Role |
 |------|------|
@@ -8,8 +8,8 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 101 bytes; suffix `.css` |
 | ↳ note | /* Reserved for App-level styles; primary design lives in index.css */ |
 | `al-salam-islamic-centre/frontend/src/App.js` | Source module (src/app) |
-| ↳ size | 3877 bytes; suffix `.js` |
-| ↳ symbols | `function HomeRedirect`, `function ScrollToTopOnRouteChange`, `function ConditionalBottomNav`, `function App`, `const T` |
+| ↳ size | 3985 bytes; suffix `.js` |
+| ↳ symbols | `function HomeRedirect`, `function ScrollToTopOnRouteChange`, `function ConditionalBottomNav`, `function App`, `const T`, `const A` |
 | `al-salam-islamic-centre/frontend/src/components/AuthHeader/Desktop.jsx` | Source module (authheader/desktop) |
 | ↳ size | 559 bytes; suffix `.jsx` |
 | ↳ symbols | `export function AuthHeaderDesktop` |
@@ -33,19 +33,19 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 10000 bytes; suffix `.jsx` |
 | ↳ symbols | `export function DashboardCommunityCard`, `const openCourse` |
 | `al-salam-islamic-centre/frontend/src/components/DashboardHeader/Desktop.jsx` | Source module (dashboardheader/desktop) |
-| ↳ size | 3535 bytes; suffix `.jsx` |
+| ↳ size | 3493 bytes; suffix `.jsx` |
 | ↳ symbols | `export function DashboardHeaderDesktop` |
 | `al-salam-islamic-centre/frontend/src/components/DashboardHeader/index.jsx` | Source module (dashboardheader/index) |
 | ↳ size | 302 bytes; suffix `.jsx` |
 | ↳ symbols | `export function DashboardHeader` |
 | `al-salam-islamic-centre/frontend/src/components/DashboardHeader/Mobile.jsx` | Source module (dashboardheader/mobile) |
-| ↳ size | 5281 bytes; suffix `.jsx` |
+| ↳ size | 5392 bytes; suffix `.jsx` |
 | ↳ symbols | `export function DashboardHeaderMobile` |
 | `al-salam-islamic-centre/frontend/src/components/Decor.jsx` | Source module (components/decor) |
 | ↳ size | 2668 bytes; suffix `.jsx` |
 | ↳ symbols | `export function FloralDecor`, `export function AmbientGlows`, `export function CornerLeaf`, `export function BrandBirds` |
 | `al-salam-islamic-centre/frontend/src/components/LanguageSwitcher.jsx` | Source module (components/languageswitcher) |
-| ↳ size | 1265 bytes; suffix `.jsx` |
+| ↳ size | 1268 bytes; suffix `.jsx` |
 | ↳ symbols | `export function LanguageSwitcher` |
 | `al-salam-islamic-centre/frontend/src/components/layout/Responsive.jsx` | Source module (layout/responsive) |
 | ↳ size | 381 bytes; suffix `.jsx` |
@@ -62,6 +62,10 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 1263 bytes; suffix `.jsx` |
 | ↳ symbols | `export function PageTransition` |
 | ↳ note | * PageTransition — animates every routed screen on mount. |
+| `al-salam-islamic-centre/frontend/src/components/RequireAuth.jsx` | Source module (components/requireauth) |
+| ↳ size | 478 bytes; suffix `.jsx` |
+| ↳ symbols | `export function RequireAuth` |
+| ↳ note | /** Redirect to login when there is no valid student session. */ |
 | `al-salam-islamic-centre/frontend/src/components/TestAssessmentQuestion.jsx` | Source module (components/testassessmentquestion) |
 | ↳ size | 7146 bytes; suffix `.jsx` |
 | ↳ symbols | `export function TestAssessmentQuestion`, `const value` |
@@ -184,18 +188,18 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ symbols | `export function UserAvatar`, `const initials` |
 | ↳ note | /** Avatar with image fallback to initials when src is missing/broken. */ |
 | `al-salam-islamic-centre/frontend/src/constants/breakpoints.js` | Source module (constants/breakpoints) |
-| ↳ size | 327 bytes; suffix `.js` |
-| ↳ symbols | `export const MOBILE_MAX_WIDTH`, `export const DESKTOP_MIN_WIDTH`, `export const MOBILE_MEDIA_QUERY`, `export const DESKTOP_MEDIA_QUERY`, `export const IPHONE_SE_WIDTH` |
+| ↳ size | 856 bytes; suffix `.js` |
+| ↳ symbols | `export const MOBILE_MAX_WIDTH`, `export const DESKTOP_MIN_WIDTH`, `export const LAPTOP_MAX_WIDTH`, `export const DESKTOP_MAX_WIDTH`, `export const WIDE_MIN_WIDTH`, `export const MOBILE_MEDIA_QUERY`, `export const DESKTOP_MEDIA_QUERY`, `export const IPHONE_SE_WIDTH`, `export function getViewportTier` |
 | ↳ note | /** iPhone SE (2nd/3rd gen) = 375×667; legacy SE = 320×568 */ |
 | `al-salam-islamic-centre/frontend/src/context/AppContext.jsx` | Student app global auth and enrollment state |
-| ↳ size | 5559 bytes; suffix `.jsx` |
-| ↳ symbols | `export function AppProvider`, `export function useApp`, `function profileToUser`, `const joined` |
+| ↳ size | 6057 bytes; suffix `.jsx` |
+| ↳ symbols | `export function AppProvider`, `export function useApp`, `function profileToUser`, `const joined`, `const onExpired` |
 | `al-salam-islamic-centre/frontend/src/context/ProgressContext.jsx` | Lesson/test progress state |
 | ↳ size | 24283 bytes; suffix `.jsx` |
 | ↳ symbols | `export function ProgressProvider`, `export function useProgress`, `function lessonKey`, `function testKey`, `function buildInitialLessonStatuses`, `function buildInitialTestSessions`, `function getQuestionTrackerStatus`, `function countCourseSteps`, `function getPathItemTrackerStatus`, `function getInitialSessionProgress` |
 | `al-salam-islamic-centre/frontend/src/context/ViewportContext.jsx` | Desktop/mobile breakpoint context |
-| ↳ size | 801 bytes; suffix `.jsx` |
-| ↳ symbols | `export function ViewportProvider`, `export function useViewport` |
+| ↳ size | 1745 bytes; suffix `.jsx` |
+| ↳ symbols | `export function ViewportProvider`, `export function useViewport`, `const onResize` |
 | `al-salam-islamic-centre/frontend/src/data/assessmentArabic.js` | Source module (data/assessmentarabic) |
 | ↳ size | 5274 bytes; suffix `.js` |
 | ↳ symbols | `export const QUESTION_AR`, `export const OPTIONS_AR`, `export const TAJWEED_OPTIONS_AR` |
@@ -231,13 +235,13 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 11588 bytes; suffix `.js` |
 | ↳ symbols | `export function useTestAttemptSession`, `function trackerFor`, `const load` |
 | `al-salam-islamic-centre/frontend/src/index.css` | Stylesheet |
-| ↳ size | 18808 bytes; suffix `.css` |
+| ↳ size | 19690 bytes; suffix `.css` |
 | ↳ note | /* ========================================================= |
 | `al-salam-islamic-centre/frontend/src/index.js` | Source module (src/index) |
 | ↳ size | 329 bytes; suffix `.js` |
 | `al-salam-islamic-centre/frontend/src/lib/apiBase.js` | Source module (lib/apibase) |
-| ↳ size | 384 bytes; suffix `.js` |
-| ↳ symbols | `export function resolveApiBase`, `const raw` |
+| ↳ size | 943 bytes; suffix `.js` |
+| ↳ symbols | `export function resolveApiBase` |
 | ↳ note | * Resolve API base for CRA apps. |
 | `al-salam-islamic-centre/frontend/src/lib/artwork.js` | Source module (lib/artwork) |
 | ↳ size | 1805 bytes; suffix `.js` |
@@ -268,12 +272,16 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 409 bytes; suffix `.js` |
 | ↳ symbols | `export function postAuthPath` |
 | ↳ note | * Where to send a student after auth / session restore. |
+| `al-salam-islamic-centre/frontend/src/lib/session.js` | Source module (lib/session) |
+| ↳ size | 749 bytes; suffix `.js` |
+| ↳ symbols | `export const STUDENT_SESSION_EXPIRED`, `export function clearStudentSessionStorage`, `export function emitStudentSessionExpired`, `export function isAuthPublicPath` |
+| ↳ note | /** Fired when the API rejects the auth token (401). */ |
 | `al-salam-islamic-centre/frontend/src/lib/sessionProgress.js` | Source module (lib/sessionprogress) |
 | ↳ size | 2394 bytes; suffix `.js` |
 | ↳ symbols | `export function createDefaultProgressState`, `export function loadSessionProgress`, `export function saveSessionProgress`, `export function clearSessionProgress`, `function buildInitialLessonStatuses`, `function buildInitialTestSessions` |
 | `al-salam-islamic-centre/frontend/src/lib/studentApi.js` | Student app HTTP API client |
-| ↳ size | 2463 bytes; suffix `.js` |
-| ↳ symbols | `export const studentApi`, `function authHeaders`, `function request` |
+| ↳ size | 3018 bytes; suffix `.js` |
+| ↳ symbols | `export const studentApi`, `function authHeaders`, `function handleUnauthorized`, `function request` |
 | `al-salam-islamic-centre/frontend/src/lib/translations.js` | Source module (lib/translations) |
 | ↳ size | 27297 bytes; suffix `.js` |
 | ↳ symbols | `export const translations` |
@@ -291,7 +299,7 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 3695 bytes; suffix `.jsx` |
 | ↳ symbols | `export function AccessCodeMobile` |
 | `al-salam-islamic-centre/frontend/src/screens/Communities/Desktop.jsx` | Student screen: desktop |
-| ↳ size | 8182 bytes; suffix `.jsx` |
+| ↳ size | 8165 bytes; suffix `.jsx` |
 | ↳ symbols | `export function CommunitiesDesktop`, `function mapAccent`, `function joinedOrOpen`, `const onJoin` |
 | `al-salam-islamic-centre/frontend/src/screens/Communities/index.jsx` | Student screen: index |
 | ↳ size | 282 bytes; suffix `.jsx` |
@@ -300,7 +308,7 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 6259 bytes; suffix `.jsx` |
 | ↳ symbols | `export function CommunitiesMobile`, `const joinedOrOpen`, `const onJoin` |
 | `al-salam-islamic-centre/frontend/src/screens/CourseDetail/Desktop.jsx` | Student screen: desktop |
-| ↳ size | 14387 bytes; suffix `.jsx` |
+| ↳ size | 14336 bytes; suffix `.jsx` |
 | ↳ symbols | `export function CourseDetailDesktop` |
 | `al-salam-islamic-centre/frontend/src/screens/CourseDetail/index.jsx` | Student screen: index |
 | ↳ size | 287 bytes; suffix `.jsx` |
@@ -309,7 +317,7 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 13327 bytes; suffix `.jsx` |
 | ↳ symbols | `export function CourseDetailMobile` |
 | `al-salam-islamic-centre/frontend/src/screens/Dashboard/Desktop.jsx` | Student screen: desktop |
-| ↳ size | 9061 bytes; suffix `.jsx` |
+| ↳ size | 9070 bytes; suffix `.jsx` |
 | ↳ symbols | `export function DashboardDesktop`, `function useCountdown`, `function TimerBox`, `const calc` |
 | `al-salam-islamic-centre/frontend/src/screens/Dashboard/index.jsx` | Student screen: index |
 | ↳ size | 272 bytes; suffix `.jsx` |
@@ -318,7 +326,7 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 7170 bytes; suffix `.jsx` |
 | ↳ symbols | `export function DashboardMobile`, `function useCountdown`, `function TimerBox`, `const calc` |
 | `al-salam-islamic-centre/frontend/src/screens/InviteResult/Desktop.jsx` | Student screen: desktop |
-| ↳ size | 7573 bytes; suffix `.jsx` |
+| ↳ size | 7556 bytes; suffix `.jsx` |
 | ↳ symbols | `export function InviteResultDesktop`, `function Feature`, `const goDashboard` |
 | `al-salam-islamic-centre/frontend/src/screens/InviteResult/index.jsx` | Student screen: index |
 | ↳ size | 287 bytes; suffix `.jsx` |
@@ -327,7 +335,7 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 7195 bytes; suffix `.jsx` |
 | ↳ symbols | `export function InviteResultMobile`, `function Feature`, `const goDashboard` |
 | `al-salam-islamic-centre/frontend/src/screens/LessonPlayer/Desktop.jsx` | Student screen: desktop |
-| ↳ size | 7636 bytes; suffix `.jsx` |
+| ↳ size | 7622 bytes; suffix `.jsx` |
 | ↳ symbols | `export function LessonPlayerDesktop`, `function MaterialItem`, `const goBack`, `const handleMarkComplete` |
 | `al-salam-islamic-centre/frontend/src/screens/LessonPlayer/index.jsx` | Student screen: index |
 | ↳ size | 287 bytes; suffix `.jsx` |
@@ -338,7 +346,7 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | `al-salam-islamic-centre/frontend/src/screens/LessonPlayer.jsx` | Student screen: lessonplayer |
 | ↳ size | 49 bytes; suffix `.jsx` |
 | `al-salam-islamic-centre/frontend/src/screens/LiveClasses/Desktop.jsx` | Student screen: desktop |
-| ↳ size | 18642 bytes; suffix `.jsx` |
+| ↳ size | 18630 bytes; suffix `.jsx` |
 | ↳ symbols | `export function LiveClassesDesktop`, `function ViewToggle`, `function HeroCard`, `function InfoRow`, `function DayDetailCard`, `function UpcomingItem` |
 | `al-salam-islamic-centre/frontend/src/screens/LiveClasses/index.jsx` | Student screen: index |
 | ↳ size | 282 bytes; suffix `.jsx` |
@@ -364,7 +372,7 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 4740 bytes; suffix `.jsx` |
 | ↳ symbols | `export function LoginMobile`, `const onSubmit` |
 | `al-salam-islamic-centre/frontend/src/screens/Onboarding/Desktop.jsx` | Student screen: desktop |
-| ↳ size | 9297 bytes; suffix `.jsx` |
+| ↳ size | 9292 bytes; suffix `.jsx` |
 | ↳ symbols | `export function OnboardingDesktop`, `function Step`, `function Field`, `function ChevronCaret`, `const toggle`, `const onContinue` |
 | `al-salam-islamic-centre/frontend/src/screens/Onboarding/index.jsx` | Student screen: index |
 | ↳ size | 277 bytes; suffix `.jsx` |
@@ -382,18 +390,18 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 4045 bytes; suffix `.jsx` |
 | ↳ symbols | `export function OtpVerificationMobile`, `const onChange` |
 | `al-salam-islamic-centre/frontend/src/screens/Profile/Desktop.jsx` | Student screen: desktop |
-| ↳ size | 12957 bytes; suffix `.jsx` |
+| ↳ size | 13046 bytes; suffix `.jsx` |
 | ↳ symbols | `export function ProfileDesktop`, `function StatLine`, `function StatCard`, `function QuickAccess` |
 | `al-salam-islamic-centre/frontend/src/screens/Profile/index.jsx` | Student screen: index |
 | ↳ size | 262 bytes; suffix `.jsx` |
 | ↳ symbols | `export function Profile` |
 | `al-salam-islamic-centre/frontend/src/screens/Profile/Mobile.jsx` | Student screen: mobile |
-| ↳ size | 12316 bytes; suffix `.jsx` |
+| ↳ size | 12413 bytes; suffix `.jsx` |
 | ↳ symbols | `export function ProfileMobile`, `function StatLine`, `function StatCard`, `function QuickAccess` |
 | `al-salam-islamic-centre/frontend/src/screens/Profile.jsx` | Student screen: profile |
 | ↳ size | 44 bytes; suffix `.jsx` |
 | `al-salam-islamic-centre/frontend/src/screens/TestAttempt/Desktop.jsx` | Student screen: desktop |
-| ↳ size | 4466 bytes; suffix `.jsx` |
+| ↳ size | 4500 bytes; suffix `.jsx` |
 | ↳ symbols | `export function TestAttemptDesktop` |
 | `al-salam-islamic-centre/frontend/src/screens/TestAttempt/index.jsx` | Student screen: index |
 | ↳ size | 282 bytes; suffix `.jsx` |
@@ -405,7 +413,7 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 | ↳ size | 883 bytes; suffix `.js` |
 | ↳ note | * Dev-only: proxy /api → FastAPI so the browser stays same-origin (no CORS). |
 | `al-salam-islamic-centre/frontend/src/styles/desktop.css` | Stylesheet |
-| ↳ size | 4974 bytes; suffix `.css` |
+| ↳ size | 3280 bytes; suffix `.css` |
 | ↳ note | /* ========================================================= |
 | `al-salam-islamic-centre/frontend/src/styles/mobile.css` | Stylesheet |
 | ↳ size | 13322 bytes; suffix `.css` |
@@ -415,9 +423,9 @@ Generated inventory of `al-salam-islamic-centre/frontend/src` (140 files).
 
 | Top-level folder | File count |
 |------------------|------------|
-| `components` | 65 |
+| `components` | 66 |
 | `screens` | 41 |
-| `lib` | 13 |
+| `lib` | 14 |
 | `hooks` | 8 |
 | `(root)` | 5 |
 | `context` | 3 |

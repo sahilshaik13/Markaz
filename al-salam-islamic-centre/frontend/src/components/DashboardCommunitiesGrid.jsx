@@ -69,7 +69,7 @@ export default function DashboardCommunitiesGrid({
           return (
             <motion.div
               key={c.id}
-              layout
+              layout="position"
               className={shellClass || undefined}
               style={placement}
               transition={layoutTransition}

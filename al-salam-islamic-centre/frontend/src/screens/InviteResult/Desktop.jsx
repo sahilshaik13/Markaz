@@ -42,7 +42,7 @@ export default function InviteResultDesktop() {
         }
       />
 
-      <main className="flex-grow max-w-[1200px] mx-auto w-full px-10 py-14 relative z-10">
+      <main className="app-shell flex-grow py-10 sm:py-14 relative z-10">
         <h1 className="page-title text-center mb-8">
           {t("communityInvitation")}
         </h1>

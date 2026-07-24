@@ -1,7 +1,7 @@
 import React from 'react';
 import { SITE_BRAND } from '@/lib/assets';
 
-/** Garden hero: tree scaled up slightly and bled off the right edge. */
+/** Garden hero: tree scaled up slightly and bled off the right edge; birds above. */
 export function LoginHero() {
   return (
     <div
@@ -15,6 +15,13 @@ export function LoginHero() {
         src={SITE_BRAND.homeHero}
         alt=""
         className="relative z-[1] mb-[2%] h-[83%] w-auto max-w-none translate-x-[12%] object-contain object-bottom drop-shadow-sm opacity-95"
+        decoding="async"
+      />
+
+      <img
+        src={SITE_BRAND.birds}
+        alt=""
+        className="absolute z-[2] top-[6%] right-[22%] w-28 xl:w-36 drop-shadow-sm"
         decoding="async"
       />
 

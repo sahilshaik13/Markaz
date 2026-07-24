@@ -7,6 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app.auth_utils import require_admin
+from app.cache import invalidate_course
 from app.db import get_sb, sb_one
 
 router = APIRouter(tags=["chapters"])
@@ -111,14 +112,23 @@ def save_chapter(chapter_id: str, body: SaveBody, _admin: dict = Depends(require
         saved = sb.table("chapters").update(row).eq("id", rid).execute().data[0]
     else:
         saved = sb.table("chapters").insert(row).execute().data[0]
+    course = sb_one(sb.table("courses").select("id,community_id").eq("id", course_id))
+    invalidate_course(course_id, (course or {}).get("community_id"))
     return saved
 
 
 @router.delete("/chapters/{chapter_id}")
 def delete_chapter(chapter_id: str, _admin: dict = Depends(require_admin)):
     sb = get_sb()
-    existing = sb_one(sb.table("chapters").select("id").eq("id", chapter_id))
+    existing = sb_one(sb.table("chapters").select("id,course_id").eq("id", chapter_id))
     if not existing:
         raise HTTPException(404, "Chapter not found")
+    course_id = existing.get("course_id")
+    course = (
+        sb_one(sb.table("courses").select("id,community_id").eq("id", course_id))
+        if course_id
+        else None
+    )
     sb.table("chapters").delete().eq("id", chapter_id).execute()
+    invalidate_course(course_id, (course or {}).get("community_id"))
     return {"ok": True, "id": chapter_id}

@@ -420,21 +420,21 @@ code { font-family: source-code-pro, Menlo, Monaco, Consolas, monospace; }
     .sidebar-item:hover { background: var(--surface-container); color: var(--ink); }
     .sidebar-item.active { background: var(--mas-primary); color: var(--mas-dark); }
 
-    /* Academy CMS page layout — tuned for 1024px laptops (sidebar reduces content width) */
+    /* Academy CMS page layout — fluid from 14″ laptops through wide displays */
     .academy-page {
-        @apply p-4 sm:p-5 shell-lg:p-8 max-w-full shell-lg:max-w-6xl mx-auto;
+        @apply p-4 sm:p-5 shell-md:p-6 shell-lg:p-8 max-w-full shell-md:max-w-5xl shell-lg:max-w-6xl shell-xl:max-w-7xl mx-auto;
     }
     .academy-page-fluid {
-        @apply p-4 sm:p-5 shell-lg:p-8;
+        @apply p-4 sm:p-5 shell-md:p-6 shell-lg:p-8;
     }
     .academy-page-wide {
-        @apply p-4 sm:p-5 shell-lg:p-8 max-w-full shell-lg:max-w-[1200px] mx-auto;
+        @apply p-4 sm:p-5 shell-md:p-6 shell-lg:p-8 max-w-full shell-md:max-w-[1100px] shell-lg:max-w-[1200px] shell-xl:max-w-[1400px] mx-auto;
     }
     .academy-split {
         @apply grid grid-cols-1 shell-lg:grid-cols-[minmax(0,1fr)_minmax(0,15rem)] gap-5 shell-lg:gap-8 items-start;
     }
     .academy-title {
-        @apply text-xl shell-lg:text-3xl font-bold;
+        @apply text-xl shell-md:text-2xl shell-lg:text-3xl font-bold;
     }
     .academy-subtitle {
         @apply text-sm shell-lg:text-base text-[var(--ink-muted)];
@@ -521,7 +521,7 @@ code { font-family: source-code-pro, Menlo, Monaco, Consolas, monospace; }
     }
 
     .fade-in-up {
-        animation: fade-in-up 0.35s cubic-bezier(0.22, 0.9, 0.3, 1) both;
+        animation: fade-in-up 0.22s cubic-bezier(0.22, 0.9, 0.3, 1) both;
         animation-delay: var(--fade-delay, 0s);
     }
 

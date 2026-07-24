@@ -182,6 +182,8 @@ Learner frontend: `al-salam-islamic-centre/frontend` (CRA, port **3001**).
 | ↳ notes | Student UI module; implementation in `src/lib/mapApiContent.js`. |
 | `src/lib/postAuthPath.js` | Chooses post-login route from onboarding/membership |
 | ↳ notes | Student UI module; implementation in `src/lib/postAuthPath.js`. |
+| `src/lib/session.js` | Source module (lib/session) |
+| ↳ notes | Student UI module; implementation in `src/lib/session.js`. |
 | `src/lib/sessionProgress.js` | Source module (lib/sessionprogress) |
 | ↳ notes | Student UI module; implementation in `src/lib/sessionProgress.js`. |
 | `src/lib/studentApi.js` | Student app HTTP API client |
@@ -238,6 +240,8 @@ Learner frontend: `al-salam-islamic-centre/frontend` (CRA, port **3001**).
 | ↳ notes | Student UI module; implementation in `src/components/MobileBottomNav.jsx`. |
 | `src/components/PageTransition.jsx` | Source module (components/pagetransition) |
 | ↳ notes | Student UI module; implementation in `src/components/PageTransition.jsx`. |
+| `src/components/RequireAuth.jsx` | Source module (components/requireauth) |
+| ↳ notes | Student UI module; implementation in `src/components/RequireAuth.jsx`. |
 | `src/components/TestAssessmentQuestion.jsx` | Source module (components/testassessmentquestion) |
 | ↳ notes | Student UI module; implementation in `src/components/TestAssessmentQuestion.jsx`. |
 | `src/components/TestProgressTracker.jsx` | Source module (components/testprogresstracker) |

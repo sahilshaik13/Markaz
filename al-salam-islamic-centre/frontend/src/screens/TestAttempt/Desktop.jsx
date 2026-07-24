@@ -24,7 +24,7 @@ export default function TestAttemptDesktop() {
     <div className="page-surface min-h-screen flex flex-col bg-white" data-testid="test-attempt-screen">
       <DashboardHeader />
       <section className="bg-brand-surface-soft border-b border-brand-gray-2">
-        <div className="max-w-[1440px] mx-auto px-10 py-7 flex items-center justify-between flex-wrap gap-4">
+        <div className="app-shell--wide app-shell py-6 sm:py-7 flex items-center justify-between flex-wrap gap-4">
           <div className="flex items-center gap-4">
             <div className="h-14 w-14 rounded-full bg-brand-pink flex items-center justify-center text-brand-dark border border-white shadow-sm shrink-0">
               <MessageSquareText size={22} strokeWidth={1.6} />
@@ -51,7 +51,7 @@ export default function TestAttemptDesktop() {
         </div>
       </section>
 
-      <main className="flex-grow max-w-[1440px] w-full mx-auto p-8 grid grid-cols-12 gap-7 items-start">
+      <main className="app-shell--wide app-shell flex-grow py-6 sm:py-8 grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-7 items-start">
         <aside
           className="col-span-3 bg-white rounded-[1.5em] border border-brand-gray-2 p-6 shadow-sm sticky top-24 min-w-0"
           data-testid="test-sidebar"

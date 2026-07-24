@@ -1,5 +1,6 @@
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
 import { resolveApiBase } from '@/lib/apiBase';
+import { CMS_SESSION_EXPIRED, clearCmsSessionStorage } from '@/lib/session';
 
 const AuthContext = createContext({ user: null, token: null, login: async () => {}, logout: () => {} });
 
@@ -22,6 +23,55 @@ export const AuthProvider = ({ children }) => {
     else localStorage.removeItem('mas_token');
   }, [token]);
 
+  const logout = useCallback(() => {
+    clearCmsSessionStorage();
+    setUser(null);
+    setToken(null);
+  }, []);
+
+  useEffect(() => {
+    const onExpired = () => logout();
+    window.addEventListener(CMS_SESSION_EXPIRED, onExpired);
+    return () => window.removeEventListener(CMS_SESSION_EXPIRED, onExpired);
+  }, [logout]);
+
+  // Validate stored token on boot — expired JWT → login.
+  useEffect(() => {
+    if (!token) return;
+    let cancelled = false;
+    (async () => {
+      try {
+        const res = await fetch(`${API}/me`, {
+          headers: { Authorization: `Bearer ${token}` },
+        });
+        if (cancelled) return;
+        if (res.status === 401) {
+          logout();
+          return;
+        }
+        if (!res.ok) return;
+        const data = await res.json().catch(() => ({}));
+        const profile = data.profile || {};
+        if (profile.id || profile.email) {
+          setUser((prev) => ({
+            id: profile.id || prev?.id,
+            name: profile.display_name || prev?.name || profile.email?.split('@')[0],
+            email: profile.email || prev?.email,
+            role: data.role || prev?.role || 'admin',
+            initials: (profile.display_name || profile.email || prev?.name || 'A')
+              .slice(0, 2)
+              .toUpperCase(),
+          }));
+        }
+      } catch {
+        // Network blip — keep session; API interceptor clears on real 401.
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [token, logout]);
+
   const login = async (email, password) => {
     const res = await fetch(`${API}/auth/demo-login`, {
       method: 'POST',
@@ -41,11 +91,6 @@ export const AuthProvider = ({ children }) => {
     setToken(data.token);
     setUser(nextUser);
     return nextUser;
-  };
-
-  const logout = () => {
-    setUser(null);
-    setToken(null);
   };
 
   return (

@@ -1,10 +1,19 @@
-import { resolveApiBase } from '@/lib/apiBase';
+import { resolveApiBase } from "@/lib/apiBase";
+import { emitStudentSessionExpired, isAuthPublicPath } from "@/lib/session";
 
 const API_BASE = resolveApiBase();
 
 function authHeaders() {
   const token = localStorage.getItem("mas_student_token");
   return token ? { Authorization: `Bearer ${token}` } : {};
+}
+
+function handleUnauthorized(path) {
+  // Don't treat failed login as an expired session.
+  if (String(path || "").includes("/auth/")) return;
+  const onLogin =
+    typeof window !== "undefined" && isAuthPublicPath(window.location.pathname);
+  if (!onLogin) emitStudentSessionExpired();
 }
 
 async function request(path, options = {}) {
@@ -27,8 +36,15 @@ async function request(path, options = {}) {
   }
   const data = await res.json().catch(() => ({}));
   if (!res.ok) {
+    if (res.status === 401) handleUnauthorized(path);
     const detail = data.detail || data.message || res.statusText;
-    throw new Error(typeof detail === "string" ? detail : JSON.stringify(detail));
+    throw new Error(
+      res.status === 401
+        ? "Your session has ended. Please sign in again."
+        : typeof detail === "string"
+          ? detail
+          : JSON.stringify(detail)
+    );
   }
   return data;
 }

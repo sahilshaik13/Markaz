@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Calendar, ScreenShare } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import DashboardCommunitiesGrid from "@/components/DashboardCommunitiesGrid";
+import { DashboardSkeleton } from "@/components/LoadingSkeletons";
 import { useApp } from "@/context/AppContext";
 import { pickLocalized } from "@/lib/i18n";
 import { useDashboardCommunityExpand } from "@/hooks/useDashboardCommunityExpand";
@@ -40,7 +41,11 @@ export default function DashboardDesktop() {
   return (
     <div className="page-surface min-h-screen flex flex-col bg-brand-surface" data-testid="dashboard-screen">
       <DashboardHeader />
-      <main className="flex-grow p-8 max-w-7xl mx-auto w-full space-y-8">
+      <main className="app-shell flex-grow py-6 sm:py-8 space-y-6 sm:space-y-8">
+        {loading && !liveClass && !communities.length ? (
+          <DashboardSkeleton variant="desktop" />
+        ) : (
+          <>
         {liveClass && (
           <section
             className="bg-brand-sage-tint rounded-[1.875em] p-8 border border-[#DAECB8]/60 relative overflow-hidden card-interactive"
@@ -116,7 +121,7 @@ export default function DashboardDesktop() {
                       navigate("/live");
                     }
                   }}
-                  className="w-full bg-[#DAECB8] hover:bg-[#FAD8DF] text-brand-dark font-medium py-3.5 px-6 rounded-full shadow-sm transition-all duration-700 flex items-center justify-center gap-2 capitalize"
+                  className="w-full bg-[#DAECB8] hover:bg-[#FAD8DF] text-brand-dark font-medium py-3.5 px-6 rounded-full shadow-sm transition-colors duration-200 flex items-center justify-center gap-2 capitalize"
                 >
                   {t("joinClass")} <ScreenShare size={18} strokeWidth={1.7} />
                 </button>
@@ -133,12 +138,18 @@ export default function DashboardDesktop() {
             <button
               data-testid="browse-more-communities-btn"
               onClick={() => navigate("/communities")}
-              className="px-5 py-2 border border-[#DAECB8] text-brand-dark hover:bg-[#FAD8DF] rounded-full text-sm font-medium transition-all duration-700 capitalize"
+              className="px-5 py-2 border border-[#DAECB8] text-brand-dark hover:bg-[#FAD8DF] rounded-full text-sm font-medium transition-colors duration-200 capitalize"
             >
               {t("browseMore")}
             </button>
           </div>
-          {loading && <p className="text-sm text-brand-dark/50">{t("loading") || "Loading…"}</p>}
+          {loading && !communities.length && (
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-4 animate-pulse" aria-hidden="true">
+              {[0, 1, 2].map((i) => (
+                <div key={i} className="rounded-[1.25em] bg-white/80 border border-brand-form-border/30 h-36" />
+              ))}
+            </div>
+          )}
           {error && <p className="text-sm text-brand-pink mb-3">{error}</p>}
           {!loading && !communities.length && (
             <div className="rounded-[1.5em] border border-dashed border-[#DAECB8] bg-white/70 p-8 text-center">
@@ -152,16 +163,20 @@ export default function DashboardDesktop() {
               </button>
             </div>
           )}
-          <DashboardCommunitiesGrid
-            communities={communities}
-            expandedCommunityId={expandedCommunityId}
-            onToggle={toggleCommunity}
-            variant="desktop"
-          />
+          {!!communities.length && (
+            <DashboardCommunitiesGrid
+              communities={communities}
+              expandedCommunityId={expandedCommunityId}
+              onToggle={toggleCommunity}
+              variant="desktop"
+            />
+          )}
         </section>
+          </>
+        )}
       </main>
       <footer className="border-t border-brand-form-border/20 mt-6">
-        <div className="max-w-7xl mx-auto px-10 py-6 flex flex-row items-center justify-between gap-3 text-sm text-brand-dark/60">
+        <div className="app-shell py-6 flex flex-row flex-wrap items-center justify-between gap-3 text-sm text-brand-dark/60">
           <span className="font-display uppercase tracking-wide text-brand-dark/80">{t("brandAcademy")}</span>
           <div className="flex items-center gap-5">
             <a href="#" className="nav-link hover:text-brand-dark">

@@ -7,6 +7,7 @@ import { ProgressProvider } from "@/context/ProgressContext";
 import { ViewportProvider, useViewport } from "@/context/ViewportContext";
 import PageTransition from "@/components/PageTransition";
 import MobileBottomNav from "@/components/MobileBottomNav";
+import RequireAuth from "@/components/RequireAuth";
 
 import Login from "@/screens/Login";
 import OtpVerification from "@/screens/OtpVerification";
@@ -60,6 +61,7 @@ function ConditionalBottomNav() {
 
 /* Wrap an element so each route transition animates on mount. */
 const T = (el) => <PageTransition>{el}</PageTransition>;
+const A = (el) => <RequireAuth>{T(el)}</RequireAuth>;
 
 function App() {
   return (
@@ -73,16 +75,16 @@ function App() {
             <Route path="/" element={<HomeRedirect />} />
             <Route path="/login" element={T(<Login />)} />
             <Route path="/otp" element={T(<OtpVerification />)} />
-            <Route path="/access-code" element={T(<AccessCode />)} />
-            <Route path="/onboarding" element={T(<Onboarding />)} />
-            <Route path="/communities" element={T(<Communities />)} />
-            <Route path="/invite-result" element={T(<InviteResult />)} />
-            <Route path="/dashboard" element={T(<Dashboard />)} />
-            <Route path="/course/:id" element={T(<CourseDetail />)} />
-            <Route path="/course/:id/lesson/:lessonId" element={T(<LessonPlayer />)} />
-            <Route path="/course/:id/test/:testId" element={T(<TestAttempt />)} />
-            <Route path="/live-classes" element={T(<LiveClasses />)} />
-            <Route path="/profile" element={T(<Profile />)} />
+            <Route path="/access-code" element={A(<AccessCode />)} />
+            <Route path="/onboarding" element={A(<Onboarding />)} />
+            <Route path="/communities" element={A(<Communities />)} />
+            <Route path="/invite-result" element={A(<InviteResult />)} />
+            <Route path="/dashboard" element={A(<Dashboard />)} />
+            <Route path="/course/:id" element={A(<CourseDetail />)} />
+            <Route path="/course/:id/lesson/:lessonId" element={A(<LessonPlayer />)} />
+            <Route path="/course/:id/test/:testId" element={A(<TestAttempt />)} />
+            <Route path="/live-classes" element={A(<LiveClasses />)} />
+            <Route path="/profile" element={A(<Profile />)} />
             <Route path="*" element={<Navigate to="/login" replace />} />
           </Routes>
           <ConditionalBottomNav />

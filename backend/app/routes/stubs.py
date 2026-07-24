@@ -102,16 +102,24 @@ def save_settings(payload: dict):
 
 @router.get("/overview/stats")
 def overview_stats():
+    from concurrent.futures import ThreadPoolExecutor
+
     try:
         sb = get_sb()
-        communities = sb.table("communities").select("id", count="exact").execute()
-        courses = sb.table("courses").select("id", count="exact").execute()
-        live = sb.table("live_classes").select("id", count="exact").execute()
-        lessons = sb.table("lessons").select("id", count="exact").execute()
-        c_count = communities.count or 0
-        co_count = courses.count or 0
-        live_count = live.count or 0
-        lesson_count = lessons.count or 0
+
+        def _count(table: str) -> int:
+            result = sb.table(table).select("id", count="exact").execute()
+            return result.count or 0
+
+        with ThreadPoolExecutor(max_workers=4) as pool:
+            f_c = pool.submit(_count, "communities")
+            f_co = pool.submit(_count, "courses")
+            f_live = pool.submit(_count, "live_classes")
+            f_lessons = pool.submit(_count, "lessons")
+            c_count = f_c.result()
+            co_count = f_co.result()
+            live_count = f_live.result()
+            lesson_count = f_lessons.result()
     except Exception:
         c_count = co_count = live_count = lesson_count = 0
     return {

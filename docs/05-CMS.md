@@ -193,6 +193,8 @@ Each major surface has `*Desktop.jsx` and `*Mobile.jsx` under `components/deskto
 | ↳ notes | Used by CMS academy UI; see source `lib/peopleMetrics.js` for implementation details. |
 | `src/lib/scrollToRequiredField.js` | Source module (lib/scrolltorequiredfield) |
 | ↳ notes | Used by CMS academy UI; see source `lib/scrollToRequiredField.js` for implementation details. |
+| `src/lib/session.js` | Source module (lib/session) |
+| ↳ notes | Used by CMS academy UI; see source `lib/session.js` for implementation details. |
 | `src/lib/testAttach.js` | Source module (lib/testattach) |
 | ↳ notes | Used by CMS academy UI; see source `lib/testAttach.js` for implementation details. |
 | `src/lib/testGrading.js` | Source module (lib/testgrading) |

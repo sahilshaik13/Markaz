@@ -7,7 +7,7 @@ import UserAvatar from "@/components/UserAvatar";
 import { useApp } from "@/context/AppContext";
 
 export default function DashboardHeaderMobile() {
-  const { t, user } = useApp();
+  const { t, user, logout } = useApp();
   const navigate = useNavigate();
   const location = useLocation();
   const [open, setOpen] = useState(false);
@@ -104,7 +104,11 @@ export default function DashboardHeaderMobile() {
                 <LanguageSwitcher variant="plain" />
               </div>
               <button
-                onClick={() => { setOpen(false); navigate("/login"); }}
+                onClick={() => {
+                  setOpen(false);
+                  logout();
+                  navigate("/login", { replace: true });
+                }}
                 data-testid="drawer-logout"
                 className="w-full flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#FAD8DF] text-brand-dark text-sm font-medium"
               >

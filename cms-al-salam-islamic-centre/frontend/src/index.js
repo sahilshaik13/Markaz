@@ -1,6 +1,7 @@
 import React from 'react';
 import ReactDOM from 'react-dom/client';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { SWRConfig } from 'swr';
 import { AuthProvider } from '@/contexts/AuthContext';
 import { LangProvider } from '@/contexts/LangContext';
 import { ViewportProvider } from '@/contexts/ViewportContext';
@@ -17,19 +18,29 @@ const queryClient = new QueryClient({
   },
 });
 
+const swrConfig = {
+  revalidateOnFocus: false,
+  revalidateOnReconnect: true,
+  dedupingInterval: 5_000,
+  errorRetryCount: 2,
+  shouldRetryOnError: (err) => err?.response?.status !== 401,
+};
+
 const root = ReactDOM.createRoot(document.getElementById('root'));
 root.render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
-      <LangProvider>
-        <AuthProvider>
-          <ViewportProvider>
-            <MotionProvider>
-              <App />
-            </MotionProvider>
-          </ViewportProvider>
-        </AuthProvider>
-      </LangProvider>
+      <SWRConfig value={swrConfig}>
+        <LangProvider>
+          <AuthProvider>
+            <ViewportProvider>
+              <MotionProvider>
+                <App />
+              </MotionProvider>
+            </ViewportProvider>
+          </AuthProvider>
+        </LangProvider>
+      </SWRConfig>
     </QueryClientProvider>
   </React.StrictMode>,
 );

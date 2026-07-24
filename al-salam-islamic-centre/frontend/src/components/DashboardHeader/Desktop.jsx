@@ -21,7 +21,7 @@ export default function DashboardHeaderDesktop() {
       data-testid="dashboard-header"
       className="w-full bg-white/85 backdrop-blur-md sticky top-0 z-40 border-b border-[var(--outline)]/40"
     >
-      <div className="max-w-[1200px] mx-auto w-full min-w-0 px-4 sm:px-6 lg:px-10 h-[64px] flex items-center gap-3 sm:gap-4 lg:gap-6 relative">
+      <div className="app-shell min-w-0 h-[64px] flex items-center gap-3 sm:gap-4 lg:gap-6 relative">
         <img
           src="/assets/brand/site/heading-flower.svg"
           alt=""

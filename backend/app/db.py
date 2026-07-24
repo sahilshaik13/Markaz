@@ -116,7 +116,11 @@ def _database_url() -> str:
 
 
 def ensure_schema() -> None:
-    """Apply SQL migrations via direct Postgres when DATABASE_URL is set."""
+    """Apply pending SQL migrations via direct Postgres when DATABASE_URL is set.
+
+    Already-applied files are recorded in `schema_migrations` so serverless cold
+    starts do not re-execute every migration on every wake.
+    """
     db_url = _database_url()
     if not db_url or not MIGRATIONS_DIR.exists():
         return
@@ -127,10 +131,29 @@ def ensure_schema() -> None:
         import psycopg
 
         with psycopg.connect(db_url, connect_timeout=8) as conn:
-            for path in files:
+            conn.execute(
+                """
+                create table if not exists schema_migrations (
+                  filename text primary key,
+                  applied_at timestamptz not null default now()
+                )
+                """
+            )
+            rows = conn.execute("select filename from schema_migrations").fetchall()
+            applied = {r[0] for r in rows}
+            pending = [p for p in files if p.name not in applied]
+            if not pending:
+                return
+            for path in pending:
                 sql = path.read_text(encoding="utf-8")
                 conn.execute(sql)
+                conn.execute(
+                    "insert into schema_migrations (filename) values (%s) "
+                    "on conflict (filename) do nothing",
+                    (path.name,),
+                )
             conn.commit()
+            print(f"[db] ensure_schema applied: {', '.join(p.name for p in pending)}")
     except Exception as exc:  # noqa: BLE001
         print(f"[db] ensure_schema warning: {exc}")
 

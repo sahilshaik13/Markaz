@@ -8,8 +8,10 @@ module.exports = {
   theme: {
     extend: {
       screens: {
-        /* Viewport width where sidebar + multi-column CMS layouts fit comfortably */
+        /* Mid laptops (~14″); wide CMS chrome; ultra-wide */
+        'shell-md': '1100px',
         'shell-lg': '1400px',
+        'shell-xl': '1600px',
       },
       borderRadius: {
         lg: 'var(--radius)',

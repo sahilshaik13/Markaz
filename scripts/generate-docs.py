@@ -464,6 +464,62 @@ def database_md() -> str:
         "| `004_bunny_video_id.sql` | Lesson `bunny_video_id` |",
         "| `005_lesson_materials.sql` | Lesson `materials` JSONB |",
         "",
+        "## Current database structure (effective schema)",
+        "",
+        "This is the **live shape** after migrations `001`–`005`. Prefer this section when integrating or debugging.",
+        "",
+        "### Content hierarchy",
+        "",
+        "```",
+        "communities",
+        "  └── courses",
+        "        └── chapters",
+        "              ├── lessons  (video: bunny_video_id; files: materials[])",
+        "              └── tests → test_questions",
+        "```",
+        "",
+        "### Auth & people",
+        "",
+        "| Table | PK | Key columns | Relationships |",
+        "|-------|-----|-------------|---------------|",
+        "| `demo_accounts` | `uuid id` | `email` (unique), `password_hash`, `role` (`student`\\|`admin`), `profile_id` | FK → `profiles.id` (ON DELETE SET NULL) |",
+        "| `profiles` | `uuid id` | `email`, `display_name`, `gender`, `is_convert`, `language`, `onboarding_complete` | Referenced by memberships, progress, submissions |",
+        "",
+        "### Learning content",
+        "",
+        "| Table | PK | Key columns | Relationships |",
+        "|-------|-----|-------------|---------------|",
+        "| `communities` | `text id` | `name`/`name_ar`, `gender` (Mixed/Women Only/Men Only), `for_converts`, `approval_required` (always false), `status`, counts | Parent of courses, memberships, live |",
+        "| `courses` | `text id` | `community_id`, `name`/`name_ar`, `pass_mark`, `order`, `status`, counts | FK → communities CASCADE |",
+        "| `chapters` | `text id` | `course_id`, `name`/`name_ar`, `order`, `test_id`, `test_attached`, `status` | FK → courses CASCADE |",
+        "| `lessons` | `text id` | `chapter_id`, titles, `content`, `order`, `duration_minutes`, `type`, `youtube`, `test_id`, **`bunny_video_id`**, **`materials` jsonb** | FK → chapters CASCADE |",
+        "| `tests` | `text id` | `chapter_id`, `course_id`, `name`/`name_ar`, `pass_mark`, `grading_mode`, `status` | Soft links to chapter/course |",
+        "| `test_questions` | `text id` | `test_id`, `type`, `prompt`/`prompt_ar`, `options` jsonb, `correct_answer` jsonb, `order`, `points` | FK → tests CASCADE |",
+        "",
+        "### Live, membership, progress",
+        "",
+        "| Table | PK | Key columns | Relationships |",
+        "|-------|-----|-------------|---------------|",
+        "| `live_classes` | `text id` | `title`/`title_ar`, `community_id`, `course_id`, `chapter_id`, `teacher_name`, `audience`, `starts_at`/`ends_at`, `status`, `meeting_url` | community/course SET NULL on delete |",
+        "| `community_memberships` | `uuid id` | `profile_id`, `community_id`, `status` (`joined`\\|`pending`\\|`rejected`) | UNIQUE(profile_id, community_id); CASCADE both FKs |",
+        "| `lesson_progress` | `uuid id` | `profile_id`, `course_id`, `lesson_id`, `status`, `completed_at` | UNIQUE(profile, course, lesson) |",
+        "| `test_submissions` | `uuid id` | `profile_id`, `test_id`, `course_id`, `answers` jsonb, `score`, `passed` | CASCADE profile + test |",
+        "",
+        "### Settings & analytics",
+        "",
+        "| Table | PK | Key columns | Notes |",
+        "|-------|-----|-------------|-------|",
+        "| `academy_settings` | `text id` (default `default`) | `data` jsonb, `updated_at` | Singleton CMS settings document |",
+        "| `click_events` | `uuid id` | `profile_id`, `event`, `target_type`, `target_id`, `path`, `meta` jsonb | Engagement from student app via BFF |",
+        "| `schema_migrations` | `text filename` | `applied_at` | Tracks which SQL files the BFF has applied (startup) |",
+        "",
+        "### Storage (not Postgres tables)",
+        "",
+        "| Store | What | How referenced |",
+        "|-------|------|----------------|",
+        "| Supabase Storage bucket (default `materials`) | PDFs, docs, images | `lessons.materials[]` JSON refs via BFF |",
+        "| Bunny Stream library | Lesson videos | `lessons.bunny_video_id` GUID |",
+        "",
         "## Entity relationship overview",
         "",
         "```mermaid",
@@ -480,6 +536,7 @@ def database_md() -> str:
         "  PROFILES ||--o{ TEST_SUBMISSIONS : submits",
         "  TESTS ||--o{ TEST_SUBMISSIONS : receives",
         "  COMMUNITIES ||--o{ LIVE_CLASSES : schedules",
+        "  PROFILES ||--o{ CLICK_EVENTS : emits",
         "```",
         "",
         "## Roles",
@@ -496,6 +553,10 @@ def database_md() -> str:
         "- Gender on `profiles` and audience/gender on communities & live classes support segregation.",
         "- `approval_required` is forced false (auto-join only) after migration 002.",
         "- Videos: `lessons.bunny_video_id`; materials: `lessons.materials` JSON array of storage refs.",
+        "",
+        "## Migration SQL detail",
+        "",
+        "Full SQL sources and per-migration column fragments follow.",
         "",
     ]
 
@@ -601,9 +662,81 @@ def database_md() -> str:
             "- `demo_accounts.profile_id` is `ON DELETE SET NULL` toward profiles; CMS user delete "
             "removes both account and profile deliberately in `users.py`.",
             "",
+            "## How the BFF applies schema",
+            "",
+            "- On startup, `ensure_schema()` connects with `DATABASE_URL` when set.",
+            "- It tracks applied files in `schema_migrations` so cold starts do **not** re-run every `.sql` file.",
+            "- New `.sql` files under `supabase/migrations/` are applied once, then recorded.",
+            "- Seed runs only when `communities` is empty (`seed_if_empty`).",
+            "",
+            "See also [15-PERFORMANCE.md](./15-PERFORMANCE.md) for free-tier latency notes.",
+            "",
         ]
     )
     return "\n".join(lines)
+
+
+def performance_md() -> str:
+    return textwrap.dedent(
+        """\
+        # 15 — Performance (free Vercel + Supabase)
+
+        Markaz is often deployed on **Vercel Hobby** frontends/API and **Supabase free** Postgres.
+        That combination is the main reason clients feel “everything is slow,” especially after idle time.
+
+        ## What clients feel
+
+        | Symptom | Likely cause |
+        |---------|--------------|
+        | First click after idle takes 5–30s | Vercel serverless cold start **and/or** Supabase project paused |
+        | Login / dashboard hangs then succeeds | BFF cold start + first Supabase round-trip |
+        | Pages feel fine after warm-up | Same — free tiers sleep |
+        | CMS overview / lists refetch often | Browser focus revalidation (mitigated via SWR defaults) |
+        | Expand/collapse jank on student dashboard | Framer Motion layout springs on mid-range devices |
+
+        ## Stack bottlenecks
+
+        1. **Supabase free** may pause after inactivity. Keepalive cron (`keepalive/`) pings once/day (Hobby cron limit).
+        2. **Vercel Hobby API** cold-starts the FastAPI (or serverless) entry on each idle window.
+        3. **Startup work** historically re-applied all SQL migrations; BFF now records `schema_migrations` and skips already-applied files.
+        4. **Many small Supabase REST calls** (counts, nested course trees) — prefer batched selects where routes already do.
+        5. **CMS mock fallback** on some writes can hide failures; content reads no longer mock-fallback (correctness > silent wrong data).
+
+        ## Mitigations already in repo
+
+        - `keepalive/` daily ping to Supabase (+ optional API health URL).
+        - BFF `sb_execute` / `sb_one` retries transient disconnects.
+        - Batched chapter/lesson queries on course/community GETs.
+        - CMS React Query: `staleTime` 60s, `refetchOnWindowFocus: false`.
+        - CMS SWR: `revalidateOnFocus: false`, short dedupe window.
+        - Overview stats counts fetched in parallel.
+        - Session expiry redirects to login instead of spinning on 401s.
+
+        ## What to tell the client (honest)
+
+        Free hosting is fine for demos. For a smooth production UX:
+
+        1. Upgrade Supabase to a plan that **does not pause**.
+        2. Keep the API warm (paid Vercel / always-on host, or more frequent health pings on a paid cron).
+        3. Point frontends at the real Markaz API origin (`REACT_APP_BACKEND_URL`), not a stub.
+        4. Prefer CDN-cached static assets; videos stay on Bunny (already).
+
+        ## Local vs production
+
+        - Local: CRA → `setupProxy` → FastAPI on `:8000` → Supabase. Latency is usually network to Supabase only.
+        - Production: browser → Vercel SPA → remote API → Supabase. Cold start compounds.
+
+        ## Database indexes that matter for lists
+
+        See [03-DATABASE.md](./03-DATABASE.md). Especially:
+
+        - `idx_courses_community`, `idx_chapters_course`, `idx_lessons_chapter`
+        - `idx_memberships_profile`, `idx_live_starts`
+        - click_events indexes for analytics
+
+        Missing indexes hurt more as content grows; the free-tier pause problem hits even empty projects.
+        """
+    )
 
 
 def overview_md() -> str:
@@ -1345,6 +1478,7 @@ def index_md(volumes: list[tuple[str, str]]) -> str:
             "",
             "- Architecture: [01-SYSTEM-OVERVIEW.md](./01-SYSTEM-OVERVIEW.md)",
             "- Schema: [03-DATABASE.md](./03-DATABASE.md)",
+            "- Performance: [15-PERFORMANCE.md](./15-PERFORMANCE.md)",
             "- API: [09-API-REFERENCE.md](./09-API-REFERENCE.md)",
             "- Concatenated book: [`../DOCUMENTATION.md`](../DOCUMENTATION.md)",
             "",
@@ -1413,13 +1547,14 @@ def main() -> None:
             ROOT,
             (".py", ".ps1", ".sh", ".md"),
         ),
+        "15-PERFORMANCE.md": performance_md(),
     }
 
     catalog = [
         ("00-INDEX.md", "This index"),
         ("01-SYSTEM-OVERVIEW.md", "Architecture, ports, product invariants"),
         ("02-REPOSITORY-LAYOUT.md", "Monorepo layout and backend/supabase trees"),
-        ("03-DATABASE.md", "Migrations, tables, columns, ERD"),
+        ("03-DATABASE.md", "Current DB structure, migrations, ERD, indexes"),
         ("04-BACKEND.md", "FastAPI modules and endpoint index"),
         ("05-CMS.md", "CMS routes, hooks, people, uploads"),
         ("06-STUDENT-APP.md", "Student routes, contexts, flows"),
@@ -1434,6 +1569,8 @@ def main() -> None:
         ("12-PACKAGE-DEPS.md", "package.json and requirements"),
         ("04b-ROUTE-HANDBOOK.md", "Backend route handler excerpts"),
         ("13-CLIENT-API-AND-HOOKS.md", "CMS/student API + hooks excerpts"),
+        ("14-VERCEL-BACKEND.md", "Deploy Markaz API on Vercel"),
+        ("15-PERFORMANCE.md", "Free-tier latency causes and mitigations"),
     ]
 
     write(DOCS / "00-INDEX.md", index_md(catalog))
@@ -1448,7 +1585,7 @@ def main() -> None:
         n = read(p).count("\n") + 1
         total += n
         print(f"  {p.name}: {n}")
-    print(f"docs/*.md total lines ≈ {total}")
+    print(f"docs/*.md total lines ~ {total}")
 
 
 if __name__ == "__main__":

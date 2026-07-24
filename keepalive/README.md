@@ -1,6 +1,11 @@
-# Markaz keepalive (Vercel Cron)
+# Markaz keepalive (Vercel Cron) — **fallback only**
 
-Small Vercel project that **pings Supabase once a day** so a free-tier database is less likely to pause from inactivity.
+Primary keepalive is the **GitHub Actions** workflow
+[`.github/workflows/keepalive.yml`](../.github/workflows/keepalive.yml)
+(every ~8 minutes → Supabase REST + FastAPI `/api/health`).
+
+This Vercel project remains as a **documented fallback** because Vercel Hobby
+allows at most **one cron per day**.
 
 ## What it does
 
@@ -8,14 +13,22 @@ Small Vercel project that **pings Supabase once a day** so a free-tier database 
 - Runs `SELECT id FROM communities LIMIT 1` via Supabase REST
 - Optional: also hits `KEEP_ALIVE_API_URL` (e.g. your FastAPI `/api/health`)
 
-## Deploy
+## Prefer GitHub Actions
+
+1. Repo → Settings → Secrets and variables → Actions
+2. Add:
+   - `SUPABASE_URL`
+   - `SUPABASE_SERVICE_ROLE_KEY` (or `SUPABASE_ANON_KEY`)
+   - `MARKAZ_API_HEALTH_URL` (e.g. `https://YOUR_API/api/health`)
+3. Run **Actions → Keepalive → Run workflow** once to verify
+4. Failures exit non-zero so the run shows red in Actions
+
+## Deploy this Vercel fallback (optional)
 
 ```bash
 cd keepalive
 npx vercel
 ```
-
-Link a new Vercel project (or reuse one). Then set env vars in the Vercel dashboard:
 
 | Variable | Required | Notes |
 |----------|----------|--------|
@@ -26,21 +39,8 @@ Link a new Vercel project (or reuse one). Then set env vars in the Vercel dashbo
 
 \* Use the same keys as root `.env` (never commit them).
 
-Redeploy after setting env:
-
-```bash
-npx vercel --prod
-```
-
-## Manual test
-
-```bash
-curl "https://YOUR_KEEPALIVE.vercel.app/api/ping" \
-  -H "Authorization: Bearer $CRON_SECRET"
-```
-
 ## Notes
 
-- Vercel **Hobby** allows at most **one cron per day** — this schedule matches that.
-- Cron invocations from Vercel include `x-vercel-cron: 1`; if `CRON_SECRET` is set, those are allowed without a Bearer token.
-- This does **not** replace a paid always-on plan; it only reduces idle pauses.
+- Vercel **Hobby** = at most **one cron per day** — not enough to stop free-tier pauses alone.
+- GitHub Actions schedule is the primary warm path for Markaz.
+- Neither replaces a paid always-on plan; they only reduce idle pauses.

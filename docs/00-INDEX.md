@@ -9,7 +9,7 @@ Exhaustive reference for the Markaz Al Salam stack (CMS, student app, FastAPI BF
 | 00 | [00-INDEX.md](./00-INDEX.md) | This index |
 | 01 | [01-SYSTEM-OVERVIEW.md](./01-SYSTEM-OVERVIEW.md) | Architecture, ports, product invariants |
 | 02 | [02-REPOSITORY-LAYOUT.md](./02-REPOSITORY-LAYOUT.md) | Monorepo layout and backend/supabase trees |
-| 03 | [03-DATABASE.md](./03-DATABASE.md) | Migrations, tables, columns, ERD |
+| 03 | [03-DATABASE.md](./03-DATABASE.md) | Current DB structure, migrations, ERD, indexes |
 | 04 | [04-BACKEND.md](./04-BACKEND.md) | FastAPI modules and endpoint index |
 | 05 | [05-CMS.md](./05-CMS.md) | CMS routes, hooks, people, uploads |
 | 06 | [06-STUDENT-APP.md](./06-STUDENT-APP.md) | Student routes, contexts, flows |
@@ -24,11 +24,14 @@ Exhaustive reference for the Markaz Al Salam stack (CMS, student app, FastAPI BF
 | 15 | [12-PACKAGE-DEPS.md](./12-PACKAGE-DEPS.md) | package.json and requirements |
 | 16 | [04b-ROUTE-HANDBOOK.md](./04b-ROUTE-HANDBOOK.md) | Backend route handler excerpts |
 | 17 | [13-CLIENT-API-AND-HOOKS.md](./13-CLIENT-API-AND-HOOKS.md) | CMS/student API + hooks excerpts |
+| 18 | [14-VERCEL-BACKEND.md](./14-VERCEL-BACKEND.md) | Deploy Markaz API on Vercel |
+| 19 | [15-PERFORMANCE.md](./15-PERFORMANCE.md) | Free-tier latency causes and mitigations |
 
 ## Quick links
 
 - Architecture: [01-SYSTEM-OVERVIEW.md](./01-SYSTEM-OVERVIEW.md)
 - Schema: [03-DATABASE.md](./03-DATABASE.md)
+- Performance: [15-PERFORMANCE.md](./15-PERFORMANCE.md)
 - API: [09-API-REFERENCE.md](./09-API-REFERENCE.md)
 - Concatenated book: [`../DOCUMENTATION.md`](../DOCUMENTATION.md)
 

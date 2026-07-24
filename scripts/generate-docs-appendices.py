@@ -92,7 +92,7 @@ def write_index() -> None:
         ("00-INDEX.md", "This index"),
         ("01-SYSTEM-OVERVIEW.md", "Architecture, ports, product invariants"),
         ("02-REPOSITORY-LAYOUT.md", "Monorepo layout and backend/supabase trees"),
-        ("03-DATABASE.md", "Migrations, tables, columns, ERD"),
+        ("03-DATABASE.md", "Current DB structure, migrations, ERD, indexes"),
         ("04-BACKEND.md", "FastAPI modules and endpoint index"),
         ("05-CMS.md", "CMS routes, hooks, people, uploads"),
         ("06-STUDENT-APP.md", "Student routes, contexts, flows"),
@@ -107,6 +107,8 @@ def write_index() -> None:
         ("12-PACKAGE-DEPS.md", "package.json and requirements"),
         ("04b-ROUTE-HANDBOOK.md", "Backend route handler excerpts"),
         ("13-CLIENT-API-AND-HOOKS.md", "CMS/student API + hooks excerpts"),
+        ("14-VERCEL-BACKEND.md", "Deploy Markaz API on Vercel"),
+        ("15-PERFORMANCE.md", "Free-tier latency causes and mitigations"),
     ]
     lines = [
         "# 00 — Markaz Documentation Index",
@@ -126,6 +128,7 @@ def write_index() -> None:
         "",
         "- Architecture: [01-SYSTEM-OVERVIEW.md](./01-SYSTEM-OVERVIEW.md)",
         "- Schema: [03-DATABASE.md](./03-DATABASE.md)",
+        "- Performance: [15-PERFORMANCE.md](./15-PERFORMANCE.md)",
         "- API: [09-API-REFERENCE.md](./09-API-REFERENCE.md)",
         "- Concatenated book: [`../DOCUMENTATION.md`](../DOCUMENTATION.md)",
         "",
@@ -152,7 +155,7 @@ def main() -> None:
         for p in DOCS.glob("*.md")
         if not p.name.startswith("_")
     )
-    print(f"docs/*.md total lines ≈ {total}")
+    print(f"docs/*.md total lines ~ {total}")
 
 
 if __name__ == "__main__":

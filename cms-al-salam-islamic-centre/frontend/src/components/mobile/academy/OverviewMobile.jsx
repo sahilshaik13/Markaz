@@ -1,4 +1,4 @@
-import React from 'react';
+﻿import React from 'react';
 import { useTranslation } from 'react-i18next';
 import { Calendar, Video, ArrowRight, BookPlus, UserPlus, ClipboardCheck, AlertTriangle, Book } from 'lucide-react';
 import { Link } from 'react-router-dom';
@@ -24,14 +24,14 @@ export default function OverviewMobile() {
     <div className="px-4 py-5" data-testid="overview-mobile">
       <h1 className="font-display font-bold text-xl tracking-[0.15em] uppercase mb-1">{t('overview.title')}</h1>
       <div className="text-xs text-[var(--ink-muted)] flex items-center gap-1 mb-5">
-        <Calendar size={12} /> May 12 – May 18, 2025
+        <Calendar size={12} /> May 12 - May 18, 2025
       </div>
 
       <div className="grid grid-cols-2 gap-3 mb-5 items-stretch">
         {KPIS.map((c, i) => {
           const cfg = OVERVIEW_STAT_CONFIG.find((s) => s.key === c.k);
           return (
-            <FadeIn key={c.k} delay={i * 0.05} className="h-full">
+            <FadeIn key={c.k} delay={0} className="h-full">
               <OverviewKpiCard
                 cfg={cfg}
                 label={t(`overview.${c.k}`)}
@@ -45,7 +45,7 @@ export default function OverviewMobile() {
         })}
       </div>
 
-      <FadeIn delay={0.2} className="overview-card p-5 mb-5">
+      <FadeIn delay={0} className="overview-card p-5 mb-5">
         <h3 className="font-semibold text-sm mb-3">{t('overview.studentProgress')}</h3>
         <ChartContainer height={160}>
             <AreaChart data={stats.progress_chart || []}>
@@ -68,7 +68,7 @@ export default function OverviewMobile() {
         </ChartContainer>
       </FadeIn>
 
-      <FadeIn delay={0.28} className="overview-card p-5 mb-5">
+      <FadeIn delay={0} className="overview-card p-5 mb-5">
         <h3 className="font-semibold text-sm mb-3">{t('overview.courseCompletion')}</h3>
         <div className="relative">
           <ChartContainer height={160}>
@@ -95,7 +95,7 @@ export default function OverviewMobile() {
         </div>
       </FadeIn>
 
-      <FadeIn delay={0.34}>
+      <FadeIn delay={0}>
         <h3 className="font-semibold text-sm mb-3">{t('overview.quickLinks')}</h3>
         <div className="grid grid-cols-2 gap-3 mb-5">
           <Link to="/academy/communities" className="overview-card p-4 text-center">
@@ -117,7 +117,7 @@ export default function OverviewMobile() {
         </div>
       </FadeIn>
 
-      <FadeIn delay={0.4} className="overview-card p-5 mb-5">
+      <FadeIn delay={0} className="overview-card p-5 mb-5">
         <h3 className="font-semibold text-sm mb-3">{t('overview.recentFailures')}</h3>
         <div className="space-y-2">
           {(stats.recent_failures || []).map((f) => (

@@ -1,9 +1,21 @@
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { CSSTransition, SwitchTransition } from 'react-transition-group';
 import { Outlet, useLocation } from 'react-router-dom';
-import { useReducedMotion } from 'framer-motion';
 
-const FADE_MS = 220;
+const FADE_MS = 180;
+
+function useReducedMotion() {
+  const [reduced, setReduced] = useState(() =>
+    typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches
+  );
+  useEffect(() => {
+    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
+    const onChange = () => setReduced(mq.matches);
+    mq.addEventListener('change', onChange);
+    return () => mq.removeEventListener('change', onChange);
+  }, []);
+  return reduced;
+}
 
 function useRouteKey() {
   const { pathname } = useLocation();
@@ -66,12 +78,12 @@ export function AuthTransitionLayout() {
   return <Outlet />;
 }
 
-/** Staggered card reveal inside a page. */
-export const FadeIn = ({ children, delay = 0, y = 8, className = '' }) => (
+/** Instant or lightly delayed reveal — keep delays tiny for free-tier devices. */
+export const FadeIn = ({ children, delay = 0, y = 6, className = '' }) => (
   <div
     className={`fade-in-up ${className}`.trim()}
     style={{
-      '--fade-delay': `${delay}s`,
+      '--fade-delay': `${Math.min(delay, 0.08)}s`,
       '--fade-y': `${y}px`,
     }}
   >

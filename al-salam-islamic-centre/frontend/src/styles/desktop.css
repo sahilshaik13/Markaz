@@ -1,10 +1,23 @@
 /* =========================================================
-   Desktop scale (≥768px) — 20% more compact than default 16px base
-   Scoped via .viewport-desktop on <html>
+   Desktop scale (≥768px) — fluid across 14″ / 16″ / wide displays
+   Scoped via .viewport-desktop + html[data-viewport]
    ========================================================= */
 
 .viewport-desktop {
-  font-size: 12.8px; /* 16px × 0.8 — scales rem-based Tailwind spacing & type */
+  /* Fluid root: compact on 14″, comfortable on 16″+, capped on ultra-wide */
+  font-size: clamp(13px, 0.28vw + 11.8px, 15.5px);
+}
+
+html[data-viewport="laptop"].viewport-desktop {
+  font-size: 13px;
+}
+
+html[data-viewport="desktop"].viewport-desktop {
+  font-size: 14px;
+}
+
+html[data-viewport="wide"].viewport-desktop {
+  font-size: 15px;
 }
 
 .viewport-desktop .mobile-bottom-nav {
@@ -16,145 +29,39 @@
 }
 
 .viewport-desktop .login-card-desktop:hover {
-  transform: translateY(-3.2px);
+  transform: translateY(-2px);
 }
 
 .viewport-desktop .waveform-mobile-compact {
   display: none;
 }
 
-/* --- Fixed px typography (Tailwind arbitrary classes) --- */
+/* Fixed px typography — scale gently with root, not a hard 0.8× crush */
 .viewport-desktop .text-\[15px\] {
-  font-size: 12px;
+  font-size: 0.9375rem;
 }
 
 .viewport-desktop .text-\[18px\] {
-  font-size: 14.4px;
+  font-size: 1.125rem;
 }
 
 .viewport-desktop .text-\[22px\] {
-  font-size: 17.6px;
+  font-size: 1.375rem;
 }
 
 .viewport-desktop .text-\[11px\] {
-  font-size: 8.8px;
+  font-size: 0.6875rem;
 }
 
 .viewport-desktop .text-\[10px\] {
-  font-size: 8px;
+  font-size: 0.625rem;
 }
 
 .viewport-desktop .text-\[9px\] {
-  font-size: 7.2px;
+  font-size: 0.5625rem;
 }
 
-/* --- Fixed px layout widths / heights --- */
-.viewport-desktop .max-w-\[1440px\] {
-  max-width: 1152px;
-}
-
-.viewport-desktop .max-w-\[1400px\] {
-  max-width: 1120px;
-}
-
-.viewport-desktop .max-w-\[1280px\] {
-  max-width: 1024px;
-}
-
-.viewport-desktop .max-w-\[1200px\] {
-  max-width: 960px;
-}
-
-.viewport-desktop .max-w-\[1040px\] {
-  max-width: 832px;
-}
-
-.viewport-desktop .max-w-\[620px\] {
-  max-width: 496px;
-}
-
-.viewport-desktop .max-w-\[560px\] {
-  max-width: 448px;
-}
-
-.viewport-desktop .max-w-\[420px\] {
-  max-width: 336px;
-}
-
-.viewport-desktop .max-w-\[240px\] {
-  max-width: 192px;
-}
-
-.viewport-desktop .h-\[72px\] {
-  height: 57.6px;
-}
-
-.viewport-desktop .min-h-\[140px\] {
-  min-height: 112px;
-}
-
-/* --- Lucide / inline SVG icons (attribute sizes ×0.8) --- */
-.viewport-desktop svg[width="36"] {
-  width: 28.8px !important;
-  height: 28.8px !important;
-}
-
-.viewport-desktop svg[width="44"] {
-  width: 35.2px !important;
-  height: 35.2px !important;
-}
-
-.viewport-desktop svg[width="52"] {
-  width: 41.6px !important;
-  height: 41.6px !important;
-}
-
-.viewport-desktop svg[width="32"] {
-  width: 25.6px !important;
-  height: 25.6px !important;
-}
-
-.viewport-desktop svg[width="28"] {
-  width: 22.4px !important;
-  height: 22.4px !important;
-}
-
-.viewport-desktop svg[width="22"] {
-  width: 17.6px !important;
-  height: 17.6px !important;
-}
-
-.viewport-desktop svg[width="20"] {
-  width: 16px !important;
-  height: 16px !important;
-}
-
-.viewport-desktop svg[width="18"] {
-  width: 14.4px !important;
-  height: 14.4px !important;
-}
-
-.viewport-desktop svg[width="17"] {
-  width: 13.6px !important;
-  height: 13.6px !important;
-}
-
-.viewport-desktop svg[width="16"] {
-  width: 12.8px !important;
-  height: 12.8px !important;
-}
-
-.viewport-desktop svg[width="15"] {
-  width: 12px !important;
-  height: 12px !important;
-}
-
-.viewport-desktop svg[width="14"] {
-  width: 11.2px !important;
-  height: 11.2px !important;
-}
-
-/* --- Shared components (em/rem — tuned for 12.8px root) --- */
+/* Shared components (em/rem — follow fluid root) */
 .viewport-desktop .btn-pill {
   font-size: 1rem;
   padding: 0.65em 1.5em;
@@ -167,13 +74,12 @@
   height: 2.4em;
 }
 
-/* Tailwind size utilities on pills — keep targets readable on compact desktop root */
 .viewport-desktop .btn-pill.text-sm {
   font-size: 0.9375rem;
 }
 
 .viewport-desktop .btn-pill.text-\[15px\] {
-  font-size: 15px;
+  font-size: 0.9375rem;
 }
 
 .viewport-desktop .btn-pill.py-2 {
@@ -215,7 +121,6 @@
   padding-right: 2.35rem;
 }
 
-/* Icons inside pill buttons (override global 0.8× SVG shrink) */
 .viewport-desktop .btn-pill svg {
   width: 1.125rem !important;
   height: 1.125rem !important;
@@ -243,4 +148,11 @@
 
 .viewport-desktop .otp-row {
   gap: 0.4rem;
+}
+
+/* Prefer cheaper paints on free-tier devices */
+@media (prefers-reduced-motion: reduce) {
+  .viewport-desktop .login-card-desktop:hover {
+    transform: none;
+  }
 }

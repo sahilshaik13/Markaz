@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useMemo, useCallback, useEf
 import { translations } from "@/lib/translations";
 import { formatMessage, pickLocalized } from "@/lib/i18n";
 import { studentApi } from "@/lib/studentApi";
+import { STUDENT_SESSION_EXPIRED, clearStudentSessionStorage } from "@/lib/session";
 
 const AppContext = createContext(null);
 
@@ -104,9 +105,13 @@ export function AppProvider({ children }) {
         applyMemberships(data.memberships);
       })
       .catch(() => {
-        setToken(null);
-        setUser(emptyUser);
-        setEnrolledCommunities([]);
+        // 401 clears storage via session emitter; sync React state.
+        // Keep the session on transient network errors.
+        if (!localStorage.getItem("mas_student_token")) {
+          setToken(null);
+          setUser(emptyUser);
+          setEnrolledCommunities([]);
+        }
       });
   }, [token, applyMemberships]);
 
@@ -135,11 +140,17 @@ export function AppProvider({ children }) {
   }, [applyMemberships]);
 
   const logout = useCallback(() => {
+    clearStudentSessionStorage();
     setToken(null);
     setUser(emptyUser);
     setEnrolledCommunities([]);
-    localStorage.removeItem("mas_student_enrolled");
   }, []);
+
+  useEffect(() => {
+    const onExpired = () => logout();
+    window.addEventListener(STUDENT_SESSION_EXPIRED, onExpired);
+    return () => window.removeEventListener(STUDENT_SESSION_EXPIRED, onExpired);
+  }, [logout]);
 
   const saveProfile = useCallback(async (patch) => {
     const data = await studentApi.patchMe(patch);

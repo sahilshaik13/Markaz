@@ -87,7 +87,7 @@ export default function LiveClassesDesktop() {
     <div className="page-surface min-h-screen flex flex-col bg-brand-surface" data-testid="live-classes-screen">
       <DashboardHeader />
 
-      <main className="max-w-[1400px] mx-auto w-full px-8 xl:px-10 py-10 flex flex-col items-center">
+      <main className="app-shell--wide app-shell py-8 sm:py-10 flex flex-col items-center">
         <div className="flex flex-row items-center justify-between mb-8 gap-4 w-full">
           <div>
             <a
@@ -303,7 +303,7 @@ function HeroCard({ session, t, lang }) {
             <button
               type="button"
               data-testid="hero-join-class-btn"
-              className="w-full py-3 px-4 bg-[#DAECB8] hover:bg-[#FAD8DF] text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-all duration-700 ease"
+              className="w-full py-3 px-4 bg-[#DAECB8] hover:bg-[#FAD8DF] text-brand-dark rounded-xl font-medium flex items-center justify-center gap-2 transition-colors duration-200"
             >
               {t("joinClass")}
               <ArrowRight size={15} strokeWidth={1.8} />

@@ -35,6 +35,10 @@ SUPABASE_S3_REGION=ap-southeast-2
 SUPABASE_S3_ACCESS_KEY_ID=
 SUPABASE_S3_SECRET_ACCESS_KEY=
 SUPABASE_STORAGE_BUCKET=materials
+
+# Optional: Vercel keepalive project (keepalive/) — set these in Vercel, not required locally
+# CRON_SECRET=generate-a-long-random-string
+# KEEP_ALIVE_API_URL=https://YOUR_API_HOST/api/health
 ```
 
 ## Key groups
@@ -197,3 +201,8 @@ Acceptance: `DOCUMENTATION.md` ≥ 10,000 lines.
 - Declared in `.env.example` as `SUPABASE_STORAGE_BUCKET=materials`.
 - Must be present in local `.env` for full feature parity when the feature is used.
 - Never commit real values; rotate if leaked.
+
+- Comment: (blank)
+- Comment: # Optional: Vercel keepalive project (keepalive/) — set these in Vercel, not required locally
+- Comment: # CRON_SECRET=generate-a-long-random-string
+- Comment: # KEEP_ALIVE_API_URL=https://YOUR_API_HOST/api/health

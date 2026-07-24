@@ -1,13 +1,21 @@
 from __future__ import annotations
 
 import uuid
+from copy import deepcopy
 from typing import Any, Optional
 
-from fastapi import APIRouter, Depends, HTTPException, Query
+from fastapi import APIRouter, Depends, HTTPException, Query, Response
 from pydantic import BaseModel
 
-from app.auth_utils import require_admin
+from app.auth_utils import optional_user, require_admin
+from app.cache import (
+    cache_get,
+    cache_set,
+    course_tree_key,
+    invalidate_course,
+)
 from app.db import get_sb, sb_execute, sb_one
+from app.http_cache import trim_course_tree_for_student
 
 router = APIRouter(tags=["courses"])
 
@@ -18,19 +26,7 @@ class SaveBody(BaseModel):
     action: Optional[str] = "save"
 
 
-@router.get("/courses")
-def list_courses(community_id: Optional[str] = Query(None)):
-    def build():
-        q = get_sb().table("courses").select("*").order("order")
-        if community_id:
-            q = q.eq("community_id", community_id)
-        return q
-
-    return sb_execute(build).data or []
-
-
-@router.get("/courses/{course_id}")
-def get_course(course_id: str):
+def _build_course_tree(course_id: str) -> dict[str, Any]:
     doc = sb_one(build=lambda: get_sb().table("courses").select("*").eq("id", course_id))
     if not doc:
         raise HTTPException(404, "Course not found")
@@ -51,7 +47,7 @@ def get_course(course_id: str):
             sb_execute(
                 lambda: get_sb()
                 .table("tests")
-                .select("id,chapter_id,name,name_ar,status")
+                .select("id,chapter_id,name,name_ar,status,pass_mark")
                 .in_("chapter_id", chapter_ids)
             ).data
             or []
@@ -67,7 +63,7 @@ def get_course(course_id: str):
             sb_execute(
                 lambda: get_sb()
                 .table("tests")
-                .select("id,chapter_id,name,name_ar,status")
+                .select("id,chapter_id,name,name_ar,status,pass_mark")
                 .eq("course_id", course_id)
             ).data
             or []
@@ -95,7 +91,6 @@ def get_course(course_id: str):
     enriched = []
     for ch in chapters:
         lessons = list(lessons_by_chapter.get(ch["id"]) or [])
-        # Student outline: hide pure Draft lessons when the course is Published
         if str(doc.get("status") or "").lower() == "published":
             lessons = [
                 les
@@ -121,6 +116,41 @@ def get_course(course_id: str):
         "chapters_count": len(enriched),
         "lessons_count": sum(len(ch.get("lessons") or []) for ch in enriched),
     }
+
+
+@router.get("/courses")
+def list_courses(
+    response: Response,
+    community_id: Optional[str] = Query(None),
+    limit: Optional[int] = Query(None, ge=1, le=200),
+    offset: int = Query(0, ge=0),
+):
+    def build():
+        q = get_sb().table("courses").select("*").order("order")
+        if community_id:
+            q = q.eq("community_id", community_id)
+        return q
+
+    rows = sb_execute(build).data or []
+    response.headers["X-Total-Count"] = str(len(rows))
+    if limit is not None:
+        return rows[offset : offset + limit]
+    return rows
+
+
+@router.get("/courses/{course_id}")
+def get_course(course_id: str, user: Optional[dict] = Depends(optional_user)):
+    key = course_tree_key(course_id)
+    cached = cache_get(key)
+    if cached is not None:
+        doc = deepcopy(cached)
+    else:
+        doc = _build_course_tree(course_id)
+        cache_set(key, deepcopy(doc))
+
+    if user and user.get("role") == "student":
+        return trim_course_tree_for_student(doc)
+    return doc
 
 
 @router.get("/courses/{course_id}/context")
@@ -151,7 +181,7 @@ def course_context(course_id: str, community_id: Optional[str] = Query(None)):
             "teachers": [],
         }
 
-    doc = get_course(course_id)
+    doc = get_course(course_id, user=None)
     community = None
     cid = community_id or doc.get("community_id")
     if cid:
@@ -196,14 +226,16 @@ def save_course(course_id: str, body: SaveBody, _admin: dict = Depends(require_a
         saved = sb.table("courses").update(row).eq("id", rid).execute().data[0]
     else:
         saved = sb.table("courses").insert(row).execute().data[0]
+    invalidate_course(rid, cid)
     return saved
 
 
 @router.delete("/courses/{course_id}")
 def delete_course(course_id: str, _admin: dict = Depends(require_admin)):
     sb = get_sb()
-    existing = sb_one(sb.table("courses").select("id").eq("id", course_id))
+    existing = sb_one(sb.table("courses").select("id,community_id").eq("id", course_id))
     if not existing:
         raise HTTPException(404, "Course not found")
     sb.table("courses").delete().eq("id", course_id).execute()
+    invalidate_course(course_id, existing.get("community_id"))
     return {"ok": True, "id": course_id}

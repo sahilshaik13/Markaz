@@ -2,12 +2,19 @@ from __future__ import annotations
 
 import re
 import uuid
+from copy import deepcopy
 from typing import Any, Optional
 
 from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.auth_utils import current_user, optional_user, require_admin
+from app.cache import (
+    cache_get,
+    cache_set,
+    community_tree_key,
+    invalidate_course,
+)
 from app.db import get_sb, sb_data, sb_execute, sb_one
 
 router = APIRouter(tags=["communities"])
@@ -96,6 +103,11 @@ def list_communities(user: Optional[dict] = Depends(optional_user)):
 
 @router.get("/communities/{community_id}")
 def get_community(community_id: str):
+    key = community_tree_key(community_id)
+    cached = cache_get(key)
+    if cached is not None:
+        return deepcopy(cached)
+
     doc = sb_one(
         build=lambda: get_sb().table("communities").select("*").eq("id", community_id)
     )
@@ -162,7 +174,9 @@ def get_community(community_id: str):
                 "lessons_count": lessons_count,
             }
         )
-    return {**doc, "courses": enriched}
+    payload = {**doc, "courses": enriched}
+    cache_set(key, deepcopy(payload))
+    return payload
 
 
 @router.get("/communities/{community_id}/context")
@@ -197,6 +211,7 @@ def save_community(community_id: str, body: SaveBody, _admin: dict = Depends(req
         saved = sb.table("communities").update(row).eq("id", cid).execute().data[0]
     else:
         saved = sb.table("communities").insert(row).execute().data[0]
+    invalidate_course(None, cid)
     return saved
 
 
@@ -207,6 +222,7 @@ def delete_community(community_id: str, _admin: dict = Depends(require_admin)):
     if not existing:
         raise HTTPException(404, "Community not found")
     sb.table("communities").delete().eq("id", community_id).execute()
+    invalidate_course(None, community_id)
     return {"ok": True, "id": community_id}
 
 

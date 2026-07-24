@@ -3,6 +3,7 @@ import { useNavigate } from "react-router-dom";
 import { Calendar, ScreenShare } from "lucide-react";
 import DashboardHeader from "@/components/DashboardHeader";
 import DashboardCommunitiesGrid from "@/components/DashboardCommunitiesGrid";
+import { DashboardSkeleton } from "@/components/LoadingSkeletons";
 import { useApp } from "@/context/AppContext";
 import { pickLocalized } from "@/lib/i18n";
 import { useDashboardCommunityExpand } from "@/hooks/useDashboardCommunityExpand";
@@ -41,6 +42,10 @@ export default function DashboardMobile() {
     <div className="page-surface bg-brand-surface" data-testid="dashboard-screen">
       <DashboardHeader />
       <main className="m-page m-stack-lg w-full">
+        {loading && !liveClass && !communities.length ? (
+          <DashboardSkeleton variant="mobile" />
+        ) : (
+          <>
         {liveClass && (
           <section
             className="m-card bg-brand-sage-tint border border-[#DAECB8]/60 relative overflow-hidden"
@@ -122,7 +127,13 @@ export default function DashboardMobile() {
               {t("browseMore")}
             </button>
           </div>
-          {loading && <p className="text-xs text-brand-dark/50">Loading…</p>}
+          {loading && !communities.length && (
+            <div className="grid grid-cols-2 gap-3 animate-pulse" aria-hidden="true">
+              {[0, 1, 2, 3].map((i) => (
+                <div key={i} className="rounded-2xl bg-white/80 border border-brand-form-border/30 h-28" />
+              ))}
+            </div>
+          )}
           {error && <p className="text-xs text-red-500 mb-2">{error}</p>}
           {!loading && !communities.length && (
             <div className="rounded-2xl border border-dashed border-[#DAECB8] bg-white/70 p-5 text-center">
@@ -136,13 +147,17 @@ export default function DashboardMobile() {
               </button>
             </div>
           )}
-          <DashboardCommunitiesGrid
-            communities={communities}
-            expandedCommunityId={expandedCommunityId}
-            onToggle={toggleCommunity}
-            variant="mobile"
-          />
+          {!!communities.length && (
+            <DashboardCommunitiesGrid
+              communities={communities}
+              expandedCommunityId={expandedCommunityId}
+              onToggle={toggleCommunity}
+              variant="mobile"
+            />
+          )}
         </section>
+          </>
+        )}
       </main>
     </div>
   );

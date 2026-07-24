@@ -1,6 +1,6 @@
 # 10 — File Inventory: CMS frontend/src
 
-Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
+Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (187 files).
 
 | Path | Role |
 |------|------|
@@ -10,7 +10,7 @@ Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
 | ↳ size | 5447 bytes; suffix `.js` |
 | ↳ symbols | `export function App`, `function LegacyContentRedirect`, `function AppRoutes` |
 | `cms-al-salam-islamic-centre/frontend/src/components/auth/ProtectedRoute.jsx` | Source module (auth/protectedroute) |
-| ↳ size | 383 bytes; suffix `.jsx` |
+| ↳ size | 400 bytes; suffix `.jsx` |
 | ↳ symbols | `export function ProtectedRoute` |
 | `cms-al-salam-islamic-centre/frontend/src/components/desktop/academy/ChapterBuilderDesktop.jsx` | Source module (academy/chapterbuilderdesktop) |
 | ↳ size | 21357 bytes; suffix `.jsx` |
@@ -55,11 +55,11 @@ Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
 | ↳ size | 16798 bytes; suffix `.jsx` |
 | ↳ symbols | `export function MediaPickerPage`, `function sizeText`, `function MediaThumb`, `function MediaCard`, `function SelectedAssetPanel`, `const uploadFiles`, `const removeSelected` |
 | `cms-al-salam-islamic-centre/frontend/src/components/desktop/academy/OverviewDesktop.jsx` | Source module (academy/overviewdesktop) |
-| ↳ size | 12444 bytes; suffix `.jsx` |
+| ↳ size | 12423 bytes; suffix `.jsx` |
 | ↳ symbols | `export function OverviewDesktop`, `function ActivityIcon` |
 | `cms-al-salam-islamic-centre/frontend/src/components/desktop/layout/DesktopShell.jsx` | CMS desktop navigation shell |
-| ↳ size | 5047 bytes; suffix `.jsx` |
-| ↳ symbols | `export const DesktopShell`, `const isActive` |
+| ↳ size | 6695 bytes; suffix `.jsx` |
+| ↳ symbols | `export const DesktopShell`, `function UserMenu`, `const handleLogout`, `const isActive` |
 | `cms-al-salam-islamic-centre/frontend/src/components/login/LoginColorPalette.jsx` | Source module (login/logincolorpalette) |
 | ↳ size | 552 bytes; suffix `.jsx` |
 | ↳ symbols | `export function LoginColorPalette` |
@@ -111,7 +111,7 @@ Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
 | ↳ size | 5217 bytes; suffix `.jsx` |
 | ↳ symbols | `export function LessonEditorMobile` |
 | `cms-al-salam-islamic-centre/frontend/src/components/mobile/academy/OverviewMobile.jsx` | Source module (academy/overviewmobile) |
-| ↳ size | 6480 bytes; suffix `.jsx` |
+| ↳ size | 6464 bytes; suffix `.jsx` |
 | ↳ symbols | `export function OverviewMobile` |
 | `cms-al-salam-islamic-centre/frontend/src/components/mobile/layout/MobileShell.jsx` | CMS mobile navigation shell |
 | ↳ size | 5778 bytes; suffix `.jsx` |
@@ -198,8 +198,8 @@ Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
 | `cms-al-salam-islamic-centre/frontend/src/components/shared/PageLoader.jsx` | Source module (shared/pageloader) |
 | ↳ size | 80 bytes; suffix `.jsx` |
 | `cms-al-salam-islamic-centre/frontend/src/components/shared/PageTransition.jsx` | Source module (shared/pagetransition) |
-| ↳ size | 2121 bytes; suffix `.jsx` |
-| ↳ symbols | `export const PageTransition`, `export function AppLayoutTransition`, `export function AuthTransitionLayout`, `export const FadeIn`, `function useRouteKey`, `function useScrollToTop` |
+| ↳ size | 2609 bytes; suffix `.jsx` |
+| ↳ symbols | `export const PageTransition`, `export function AppLayoutTransition`, `export function AuthTransitionLayout`, `export const FadeIn`, `function useReducedMotion`, `function useRouteKey`, `function useScrollToTop`, `const onChange` |
 | `cms-al-salam-islamic-centre/frontend/src/components/shared/PeoplePagination.jsx` | Source module (shared/peoplepagination) |
 | ↳ size | 2460 bytes; suffix `.jsx` |
 | ↳ symbols | `export function PeoplePagination` |
@@ -346,14 +346,14 @@ Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
 | ↳ symbols | `export const PROFILE` |
 | ↳ note | // constants/testIds/ — central registry of data-testid values used by the |
 | `cms-al-salam-islamic-centre/frontend/src/contexts/AuthContext.jsx` | Authentication context (token, user, login/logout) |
-| ↳ size | 1869 bytes; suffix `.jsx` |
-| ↳ symbols | `export const AuthProvider`, `export const useAuth`, `const login`, `const logout` |
+| ↳ size | 3441 bytes; suffix `.jsx` |
+| ↳ symbols | `export const AuthProvider`, `export const useAuth`, `const onExpired`, `const login` |
 | `cms-al-salam-islamic-centre/frontend/src/contexts/LangContext.jsx` | Source module (contexts/langcontext) |
 | ↳ size | 1517 bytes; suffix `.jsx` |
 | ↳ symbols | `export const LangProvider`, `export const useLang`, `const toggle`, `const set` |
 | `cms-al-salam-islamic-centre/frontend/src/contexts/ViewportContext.jsx` | Desktop/mobile breakpoint context |
-| ↳ size | 1407 bytes; suffix `.jsx` |
-| ↳ symbols | `export const ViewportProvider`, `export const useViewport`, `const onResize` |
+| ↳ size | 1733 bytes; suffix `.jsx` |
+| ↳ symbols | `export const ViewportProvider`, `export const useViewport`, `function getTier`, `const onResize` |
 | `cms-al-salam-islamic-centre/frontend/src/data/seed.json` | Local seed / mock content |
 | ↳ size | 1740075 bytes; suffix `.json` |
 | `cms-al-salam-islamic-centre/frontend/src/hooks/use-toast.js` | React hook: use-toast |
@@ -407,7 +407,7 @@ Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
 | ↳ size | 1004 bytes; suffix `.js` |
 | ↳ symbols | `export const setLanguage` |
 | `cms-al-salam-islamic-centre/frontend/src/index.css` | Stylesheet |
-| ↳ size | 23465 bytes; suffix `.css` |
+| ↳ size | 23598 bytes; suffix `.css` |
 | ↳ note | /* ====== Fonts ====== */ |
 | `cms-al-salam-islamic-centre/frontend/src/index.js` | Source module (src/index) |
 | ↳ size | 1048 bytes; suffix `.js` |
@@ -419,11 +419,11 @@ Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
 | ↳ size | 839 bytes; suffix `.js` |
 | ↳ symbols | `export function languageSettingsToApp`, `export function readPersistedLanguage`, `export function readPersistedAcademyDefaults` |
 | `cms-al-salam-islamic-centre/frontend/src/lib/api.js` | Source module (lib/api) |
-| ↳ size | 16276 bytes; suffix `.js` |
+| ↳ size | 16976 bytes; suffix `.js` |
 | ↳ symbols | `export const API`, `export const http`, `export function normalizeLiveClass`, `export const api`, `export const isMockApi`, `function withFallback`, `function titleStatus`, `function formatLivePart`, `function normalizeCommunity`, `function normalizeTest` |
 | `cms-al-salam-islamic-centre/frontend/src/lib/apiBase.js` | Source module (lib/apibase) |
-| ↳ size | 384 bytes; suffix `.js` |
-| ↳ symbols | `export function resolveApiBase`, `const raw` |
+| ↳ size | 831 bytes; suffix `.js` |
+| ↳ symbols | `export function resolveApiBase` |
 | ↳ note | * Resolve API base for CRA apps. |
 | `cms-al-salam-islamic-centre/frontend/src/lib/assets.js` | Source module (lib/assets) |
 | ↳ size | 5593 bytes; suffix `.js` |
@@ -484,6 +484,9 @@ Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
 | ↳ size | 3438 bytes; suffix `.js` |
 | ↳ symbols | `export function scrollToRequiredField`, `export function requireFields`, `export function isSaveActionDisabled`, `function isVisible`, `function findFieldElement`, `function getScrollRoot`, `function scrollElementIntoRoot` |
 | ↳ note | * Smooth-scroll to a required field inside the app scroll root, focus it, |
+| `cms-al-salam-islamic-centre/frontend/src/lib/session.js` | Source module (lib/session) |
+| ↳ size | 523 bytes; suffix `.js` |
+| ↳ symbols | `export const CMS_SESSION_EXPIRED`, `export function clearCmsSessionStorage`, `export function emitCmsSessionExpired`, `export function isCmsAuthPublicPath` |
 | `cms-al-salam-islamic-centre/frontend/src/lib/testAttach.js` | Source module (lib/testattach) |
 | ↳ size | 7394 bytes; suffix `.js` |
 | ↳ symbols | `export const emptyAttachment`, `export function buildAttachTargetLabel`, `export function resolveAttachmentForTest`, `export function resolveTestScope`, `export function testMatchesChapterAttachContext`, `export function filterTestsForChapterAttach`, `export function applyTestAttachmentFromFields`, `function resolveCommunityIdFromName`, `function resolveCourseIdFromName`, `function findChapterByName`, `function resolveChapterIdFromAttachTarget`, `function isChapterLevelTest`, `const lessons`, `const matches`, `const chapters`, `const lesson` |
@@ -564,7 +567,7 @@ Generated inventory of `cms-al-salam-islamic-centre/frontend/src` (186 files).
 | Top-level folder | File count |
 |------------------|------------|
 | `components` | 114 |
-| `lib` | 27 |
+| `lib` | 28 |
 | `pages` | 17 |
 | `hooks` | 13 |
 | `(root)` | 5 |

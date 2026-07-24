@@ -64,7 +64,7 @@ export default function LessonPlayerDesktop() {
     <div className="page-surface min-h-screen flex flex-col bg-brand-surface-soft" data-testid="lesson-player-screen">
       <DashboardHeader />
 
-      <main className="flex-grow max-w-[1280px] mx-auto w-full px-10 py-12">
+      <main className="app-shell flex-grow py-10 sm:py-12">
         <div className="flex items-center justify-between mb-6 gap-4 flex-wrap">
           <h1 className="page-title">
             {lessonTitle || t("lessonTag")}
@@ -90,7 +90,7 @@ export default function LessonPlayerDesktop() {
           <div className="absolute inset-0 flex items-center justify-center">
             <button
               onClick={() => setPlaying((p) => !p)}
-              className="w-20 h-20 bg-brand-green rounded-full flex items-center justify-center text-brand-dark transition-all duration-700 hover:bg-brand-pink shadow-xl"
+              className="w-20 h-20 bg-brand-green rounded-full flex items-center justify-center text-brand-dark transition-colors duration-200 hover:bg-brand-pink shadow-xl"
             >
               <Play size={32} strokeWidth={2} className="ms-1" />
             </button>

@@ -127,7 +127,7 @@
   /* Page transition wrapper */
   .page-transition {
     min-height: 0;
-    animation: page-slide-in 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    animation: page-slide-in 0.28s cubic-bezier(0.22, 1, 0.36, 1) both;
     transform-origin: center top;
   }
   .page-transition[data-direction="back"] {
@@ -244,7 +244,7 @@
     background-color: #fff;
     border-radius: 1rem;
     border: 1px solid color-mix(in srgb, var(--outline) 55%, transparent);
-    transition: transform 0.35s ease, box-shadow 0.35s ease;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
   }
 
   .card-interactive {
@@ -253,6 +253,45 @@
   .card-interactive:hover {
     transform: translateY(-2px);
     box-shadow: 0 8px 24px -16px rgba(27, 28, 24, 0.28);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .card-surface,
+    .card-interactive:hover {
+      transition: none;
+      transform: none;
+    }
+  }
+
+  /*
+   * Consistent desktop page width across 14″ / 16″ / wide displays.
+   * Prefer this over hard-coded max-w-[1200px] + px-10 on each screen.
+   */
+  .app-shell {
+    width: 100%;
+    margin-inline: auto;
+    max-width: clamp(40rem, 92vw, 72rem);
+    padding-inline: clamp(1rem, 2.8vw, 2.5rem);
+  }
+
+  .app-shell--wide {
+    max-width: clamp(48rem, 94vw, 90rem);
+  }
+
+  .app-shell--narrow {
+    max-width: clamp(28rem, 88vw, 40rem);
+  }
+
+  html[data-viewport="laptop"] .app-shell {
+    max-width: min(68rem, 100%);
+  }
+
+  html[data-viewport="wide"] .app-shell {
+    max-width: min(80rem, 100%);
+  }
+
+  html[data-viewport="wide"] .app-shell--wide {
+    max-width: min(90rem, 100%);
   }
 
   /* Atmospheric soft blurs */
