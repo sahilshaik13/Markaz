@@ -40,6 +40,8 @@ _DEFAULT_ORIGINS = [
     "http://localhost:3001",
     "http://127.0.0.1:3000",
     "http://127.0.0.1:3001",
+    "https://al-salam-islamic-centre.vercel.app",
+    "https://cms-al-salam-islamic-centre.vercel.app",
 ]
 _raw_origins = os.environ.get("CORS_ORIGINS", "").strip()
 if not _raw_origins or _raw_origins == "*":
