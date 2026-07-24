@@ -8,16 +8,6 @@ from app.db import get_sb
 router = APIRouter(tags=["stubs"])
 
 
-@router.get("/students")
-def students():
-    return []
-
-
-@router.get("/teachers")
-def teachers():
-    return []
-
-
 @router.get("/invites")
 def invites(type: str | None = None):
     return []

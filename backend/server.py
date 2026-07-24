@@ -28,6 +28,7 @@ from app.routes import (  # noqa: E402
     storage,
     stubs,
     tests,
+    users,
 )
 
 app = FastAPI(title="Markaz Al Salam Demo API", version="1.0.0")
@@ -71,6 +72,7 @@ app.include_router(progress.router, prefix="/api")
 app.include_router(events.router, prefix="/api")
 app.include_router(bunny.router, prefix="/api")
 app.include_router(storage.router, prefix="/api")
+app.include_router(users.router, prefix="/api")
 app.include_router(stubs.router, prefix="/api")
 
 

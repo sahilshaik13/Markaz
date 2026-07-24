@@ -42,7 +42,21 @@ def demo_login(body: DemoLoginBody):
         profile_id = account["profile_id"]
         profile = sb.table("profiles").select("*").eq("id", profile_id).single().execute().data
         token = make_token(profile_id=profile_id, role=account["role"], email=email)
-        return {"token": token, "profile": profile, "role": account["role"], "created": False}
+        memberships = (
+            sb.table("community_memberships")
+            .select("community_id,status")
+            .eq("profile_id", profile_id)
+            .execute()
+            .data
+            or []
+        )
+        return {
+            "token": token,
+            "profile": profile,
+            "role": account["role"],
+            "created": False,
+            "memberships": memberships,
+        }
 
     # First visit — create profile + account
     profile_ins = (
@@ -69,4 +83,10 @@ def demo_login(body: DemoLoginBody):
         }
     ).execute()
     token = make_token(profile_id=profile["id"], role=role, email=email)
-    return {"token": token, "profile": profile, "role": role, "created": True}
+    return {
+        "token": token,
+        "profile": profile,
+        "role": role,
+        "created": True,
+        "memberships": [],
+    }

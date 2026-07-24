@@ -7,7 +7,7 @@ from fastapi import APIRouter, Depends, HTTPException, Query
 from pydantic import BaseModel
 
 from app.auth_utils import require_admin
-from app.db import get_sb, sb_data, sb_one
+from app.db import get_sb, sb_data, sb_execute, sb_one
 
 router = APIRouter(tags=["lessons"])
 
@@ -19,6 +19,9 @@ class SaveBody(BaseModel):
 
 
 def _normalize_materials(raw) -> list[dict]:
+    if isinstance(raw, dict):
+        # Bad rows sometimes stored as {} instead of []
+        raw = list(raw.values()) if raw else []
     if not isinstance(raw, list):
         return []
     out: list[dict] = []
@@ -42,6 +45,14 @@ def _normalize_materials(raw) -> list[dict]:
                 "format": m.get("format") or "",
             }
         )
+    return out
+
+
+def _public_lesson(doc: dict | None) -> dict | None:
+    if not doc:
+        return None
+    out = dict(doc)
+    out["materials"] = _normalize_materials(out.get("materials"))
     return out
 
 
@@ -77,23 +88,26 @@ def list_lessons(chapter_id: Optional[str] = Query(None)):
 
 @router.get("/lessons/{lesson_id}")
 def get_lesson(lesson_id: str):
-    sb = get_sb()
-    doc = sb_one(sb.table("lessons").select("*").eq("id", lesson_id))
+    doc = sb_one(build=lambda: get_sb().table("lessons").select("*").eq("id", lesson_id))
     if not doc:
         raise HTTPException(404, "Lesson not found")
-    return doc
+    return _public_lesson(doc)
 
 
 @router.get("/lessons/{lesson_id}/context")
 def lesson_context(lesson_id: str, chapter_id: Optional[str] = Query(None)):
-    sb = get_sb()
     if lesson_id in ("new", "create"):
         if not chapter_id:
             raise HTTPException(400, "chapter_id is required for a new lesson")
-        chapter = sb_one(sb.table("chapters").select("*").eq("id", chapter_id))
+        chapter = sb_one(
+            build=lambda: get_sb().table("chapters").select("*").eq("id", chapter_id)
+        )
         if not chapter:
             raise HTTPException(404, "Chapter not found")
-        course = sb_one(sb.table("courses").select("*").eq("id", chapter["course_id"]))
+        course_id = chapter["course_id"]
+        course = sb_one(
+            build=lambda: get_sb().table("courses").select("*").eq("id", course_id)
+        )
         lesson = {
             "id": "new",
             "chapter_id": chapter_id,
@@ -107,47 +121,63 @@ def lesson_context(lesson_id: str, chapter_id: Optional[str] = Query(None)):
             "test_id": chapter.get("test_id"),
         }
         test = None
-        if chapter.get("test_id"):
-            test = sb_one(sb.table("tests").select("*").eq("id", chapter["test_id"]))
+        tid = chapter.get("test_id")
+        if tid:
+            test = sb_one(build=lambda tid=tid: get_sb().table("tests").select("*").eq("id", tid))
         return {"lesson": lesson, "chapter": chapter, "course": course, "test": test}
 
-    lesson = sb_one(sb.table("lessons").select("*").eq("id", lesson_id))
+    lesson = sb_one(build=lambda: get_sb().table("lessons").select("*").eq("id", lesson_id))
     if not lesson:
         raise HTTPException(404, "Lesson not found")
-    chapter = sb_one(sb.table("chapters").select("*").eq("id", lesson["chapter_id"]))
+    lesson = _public_lesson(lesson)
+    ch_id = lesson["chapter_id"]
+    chapter = sb_one(build=lambda: get_sb().table("chapters").select("*").eq("id", ch_id))
     course = None
     if chapter:
-        course = sb_one(sb.table("courses").select("*").eq("id", chapter["course_id"]))
+        course_id = chapter["course_id"]
+        course = sb_one(
+            build=lambda: get_sb().table("courses").select("*").eq("id", course_id)
+        )
     test = None
     test_id = lesson.get("test_id") or (chapter or {}).get("test_id")
     if test_id:
-        test = sb_one(sb.table("tests").select("*").eq("id", test_id))
+        test = sb_one(
+            build=lambda tid=test_id: get_sb().table("tests").select("*").eq("id", tid)
+        )
     return {"lesson": lesson, "chapter": chapter, "course": course, "test": test}
 
 
 @router.post("/lessons/{lesson_id}/save")
 def save_lesson(lesson_id: str, body: SaveBody, _admin: dict = Depends(require_admin)):
-    sb = get_sb()
     payload = dict(body.payload or {})
-    chapter_id = body.chapter_id or payload.get("chapter_id")
+    rid = lesson_id if lesson_id not in ("new", "create") else f"l-{uuid.uuid4().hex[:10]}"
+    existing = sb_one(
+        build=lambda: get_sb().table("lessons").select("id,chapter_id").eq("id", rid)
+    )
+
+    chapter_id = (
+        body.chapter_id
+        or payload.get("chapter_id")
+        or (existing or {}).get("chapter_id")
+    )
     if not chapter_id:
         raise HTTPException(400, "chapter_id required")
-    if not sb_one(sb.table("chapters").select("id").eq("id", chapter_id)):
+    if not sb_one(
+        build=lambda: get_sb().table("chapters").select("id").eq("id", chapter_id)
+    ):
         raise HTTPException(404, "Chapter not found")
 
     status = "Published" if body.action == "publish" else (payload.get("status") or "Draft")
-    rid = lesson_id if lesson_id not in ("new", "create") else f"l-{uuid.uuid4().hex[:10]}"
     row = _lesson_row(payload, chapter_id=chapter_id, rid=rid, status=status)
 
-    existing = sb_one(sb.table("lessons").select("id").eq("id", rid))
     if existing:
-        result = sb.table("lessons").update(row).eq("id", rid).execute()
+        result = sb_execute(lambda: get_sb().table("lessons").update(row).eq("id", rid))
     else:
-        result = sb.table("lessons").insert(row).execute()
+        result = sb_execute(lambda: get_sb().table("lessons").insert(row))
     data = sb_data(result) or []
     if not data:
         raise HTTPException(500, "Could not save lesson")
-    return data[0]
+    return _public_lesson(data[0])
 
 
 @router.delete("/lessons/{lesson_id}")

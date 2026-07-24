@@ -8,7 +8,7 @@ from fastapi import APIRouter, Depends, HTTPException
 from pydantic import BaseModel, Field
 
 from app.auth_utils import current_user, optional_user, require_admin
-from app.db import get_sb, sb_data, sb_one
+from app.db import get_sb, sb_data, sb_execute, sb_one
 
 router = APIRouter(tags=["communities"])
 
@@ -96,15 +96,73 @@ def list_communities(user: Optional[dict] = Depends(optional_user)):
 
 @router.get("/communities/{community_id}")
 def get_community(community_id: str):
-    sb = get_sb()
-    doc = sb_one(sb.table("communities").select("*").eq("id", community_id))
+    doc = sb_one(
+        build=lambda: get_sb().table("communities").select("*").eq("id", community_id)
+    )
     if not doc:
         raise HTTPException(404, "Community not found")
     courses = (
-        sb.table("courses").select("*").eq("community_id", community_id).order("order").execute().data
+        sb_execute(
+            lambda: get_sb()
+            .table("courses")
+            .select("*")
+            .eq("community_id", community_id)
+            .order("order")
+        ).data
         or []
     )
-    return {**doc, "courses": courses}
+    course_ids = [c["id"] for c in courses]
+    chapters_by_course: dict[str, list] = {cid: [] for cid in course_ids}
+    if course_ids:
+        all_chapters = (
+            sb_execute(
+                lambda: get_sb()
+                .table("chapters")
+                .select("id,course_id")
+                .in_("course_id", course_ids)
+            ).data
+            or []
+        )
+        for ch in all_chapters:
+            chapters_by_course.setdefault(ch["course_id"], []).append(ch)
+
+    chapter_ids = [ch["id"] for chs in chapters_by_course.values() for ch in chs]
+    lessons_by_chapter: dict[str, list] = {cid: [] for cid in chapter_ids}
+    if chapter_ids:
+        all_lessons = (
+            sb_execute(
+                lambda: get_sb()
+                .table("lessons")
+                .select("id,status,chapter_id")
+                .in_("chapter_id", chapter_ids)
+            ).data
+            or []
+        )
+        for les in all_lessons:
+            lessons_by_chapter.setdefault(les["chapter_id"], []).append(les)
+
+    enriched = []
+    for course in courses:
+        chapters = chapters_by_course.get(course["id"]) or []
+        lessons = []
+        for ch in chapters:
+            lessons.extend(lessons_by_chapter.get(ch["id"]) or [])
+        if str(course.get("status") or "").lower() == "published":
+            lessons_count = sum(
+                1
+                for les in lessons
+                if str(les.get("status") or "Published").lower() != "draft"
+            )
+        else:
+            lessons_count = len(lessons)
+        enriched.append(
+            {
+                **course,
+                "chapters_count": len(chapters),
+                "lessons_count": lessons_count,
+            }
+        )
+    return {**doc, "courses": enriched}
 
 
 @router.get("/communities/{community_id}/context")

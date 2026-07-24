@@ -114,12 +114,32 @@ def course_progress(course_id: str, user: dict = Depends(current_user)):
     done = {p["lesson_id"] for p in progress}
     result_chapters = []
     prev_chapter_complete = True
+    # Resolve assessments attached via chapters.test_id or tests.chapter_id
+    chapter_ids = [ch["id"] for ch in chapters]
+    tests_by_chapter: dict[str, str] = {}
+    if chapter_ids:
+        for t in (
+            sb.table("tests")
+            .select("id,chapter_id,status")
+            .in_("chapter_id", chapter_ids)
+            .execute()
+            .data
+            or []
+        ):
+            if t.get("chapter_id"):
+                tests_by_chapter[t["chapter_id"]] = t["id"]
+
     for ch in chapters:
         unlocked = prev_chapter_complete
         lessons = (
-            sb.table("lessons").select("id,order,name").eq("chapter_id", ch["id"]).order("order").execute().data
+            sb.table("lessons").select("id,order,name,status").eq("chapter_id", ch["id"]).order("order").execute().data
             or []
         )
+        lessons = [
+            les
+            for les in lessons
+            if str(les.get("status") or "Published").lower() != "draft"
+        ]
         lesson_states = []
         prev_done = True
         for les in lessons:
@@ -134,19 +154,21 @@ def course_progress(course_id: str, user: dict = Depends(current_user)):
             )
             prev_done = completed
         all_done = bool(lessons) and all(l["id"] in done for l in lessons)
+        test_id = ch.get("test_id") or tests_by_chapter.get(ch["id"])
         test_optional = {
-            "test_id": ch.get("test_id"),
+            "test_id": test_id,
             "optional": True,
-            "can_access": unlocked and all_done if ch.get("test_id") else False,
+            "can_access": unlocked and all_done if test_id else False,
         }
         result_chapters.append(
             {
                 **ch,
+                "test_id": test_id,
                 "unlocked": unlocked,
                 "lessons": lesson_states,
                 "complete": all_done,
                 "test": test_optional,
             }
         )
-        prev_chapter_complete = all_done
+        prev_chapter_complete = all_done if lessons else prev_chapter_complete
     return {"course_id": course_id, "chapters": result_chapters}

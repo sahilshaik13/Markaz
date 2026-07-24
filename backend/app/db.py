@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 import os
+import time
 from functools import lru_cache
 from pathlib import Path
 from typing import Any, Optional
@@ -10,12 +11,29 @@ from supabase import Client, create_client
 ROOT = Path(__file__).resolve().parent.parent.parent
 MIGRATIONS_DIR = ROOT / "supabase" / "migrations"
 
+_TRANSIENT = (
+    "Server disconnected",
+    "RemoteProtocolError",
+    "ConnectionResetError",
+    "ConnectError",
+    "ReadTimeout",
+    "WriteTimeout",
+    "temporarily unavailable",
+    "Connection terminated",
+)
+
 
 @lru_cache
 def get_sb() -> Client:
     url = os.environ["SUPABASE_URL"].strip()
     key = os.environ["SUPABASE_SERVICE_ROLE_KEY"].strip()
     return create_client(url, key)
+
+
+def reset_sb() -> Client:
+    """Drop cached client after a broken connection so the next call rebuilds it."""
+    get_sb.cache_clear()
+    return get_sb()
 
 
 def sb_data(result: Any) -> Any:
@@ -25,12 +43,66 @@ def sb_data(result: Any) -> Any:
     return getattr(result, "data", None)
 
 
-def sb_one(query) -> Optional[dict]:
-    """Run a filtered select and return the first row (or None). Avoids maybe_single None crashes."""
+def _is_transient(exc: BaseException) -> bool:
+    msg = f"{type(exc).__name__}: {exc}"
+    return any(t.lower() in msg.lower() for t in _TRANSIENT)
+
+
+def sb_execute(build_query, *, retries: int = 3, delay: float = 0.35):
+    """
+    Run a Supabase query builder with retries on transient HTTP disconnects.
+    `build_query` is a zero-arg callable that returns a fresh query each attempt
+    (important because builders are not always reusable after execute()).
+    """
+    last: Optional[BaseException] = None
+    for attempt in range(retries):
+        try:
+            return build_query().execute()
+        except Exception as exc:  # noqa: BLE001
+            last = exc
+            if not _is_transient(exc) or attempt >= retries - 1:
+                raise
+            reset_sb()
+            time.sleep(delay * (attempt + 1))
+    assert last is not None
+    raise last
+
+
+def sb_one(query=None, *, build=None) -> Optional[dict]:
+    """
+    Run a filtered select and return the first row (or None).
+    Pass either an already-built `query` OR `build=lambda: sb.table(...).select(...).eq(...)`
+    so retries can rebuild after a disconnect.
+
+    Transient network errors are retried / re-raised — they must NOT look like 404.
+    """
+
+    def _run():
+        q = build() if build is not None else query
+        return q.limit(1).execute()
+
     try:
-        result = query.limit(1).execute()
+        if build is not None:
+            result = sb_execute(lambda: build().limit(1))
+        else:
+            # Legacy call sites pass a built query; still retry execute if possible
+            last = None
+            for attempt in range(3):
+                try:
+                    result = query.limit(1).execute()
+                    break
+                except Exception as exc:  # noqa: BLE001
+                    last = exc
+                    if not _is_transient(exc) or attempt >= 2:
+                        raise
+                    reset_sb()
+                    time.sleep(0.35 * (attempt + 1))
+            else:
+                raise last  # pragma: no cover
     except Exception:
-        return None
+        # Re-raise so routes return 500 (or caller handles) instead of fake 404
+        raise
+
     data = sb_data(result)
     if not data:
         return None
@@ -60,14 +132,11 @@ def ensure_schema() -> None:
                 conn.execute(sql)
             conn.commit()
     except Exception as exc:  # noqa: BLE001
-        # Schema may already exist or network blocked; API can still use Supabase REST
         print(f"[db] ensure_schema warning: {exc}")
 
 
 def seed_if_empty() -> None:
-    """Only seed a tiny bootstrap if DB has no communities.
-    Prefer `python scripts/import_seed_json.py` for full sample data.
-    """
+    """Only seed a tiny bootstrap if DB has no communities."""
     try:
         from app.seed import run_seed
 
