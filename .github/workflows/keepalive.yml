@@ -17,9 +17,11 @@ on:
     - cron: "*/8 * * * *"
   workflow_dispatch:
 
+# Do NOT cancel in-progress pings — overlapping 8‑min schedules + cold starts
+# were cancelling runs (GitHub emails "all jobs were cancelled"). Queue instead.
 concurrency:
   group: keepalive
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   ping:
