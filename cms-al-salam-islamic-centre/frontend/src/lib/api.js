@@ -196,7 +196,9 @@ const httpApi = {
       .post(`/lessons/${id}/save`, { chapter_id: chapterId, payload, action })
       .then((r) => r.data),
   students: () => http.get('/students').then((r) => r.data || []),
-  student: (id) => http.get(`/students/${id}`).then((r) => r.data),
+  deleteStudent: (id) => http.delete(`/students/${id}`).then((r) => r.data),
+  admins: () => http.get('/admins').then((r) => r.data || []),
+  deleteAdmin: (id) => http.delete(`/admins/${id}`).then((r) => r.data),
   teachers: () => http.get('/teachers').then((r) => r.data || []),
   teacher: (id) => http.get(`/teachers/${id}`).then((r) => r.data),
   studentInvites: () => http.get('/invites', { params: { type: 'student' } }).then((r) => r.data || []),
@@ -239,6 +241,27 @@ const httpApi = {
       if (d.test) return { ...d, test: normalizeTest(d.test) };
       return { test: normalizeTest(d), attachment: d.attachment || null };
     }),
+  saveTest: (id, payload, action) => {
+    const att = payload?.attachment || {};
+    const status =
+      action === 'publish' ? 'Published' : action === 'draft' ? 'Draft' : payload?.status || 'Draft';
+    return http
+      .post(`/tests/${id}/save`, {
+        action,
+        payload: {
+          ...payload,
+          status,
+          chapter_id: att.chapter_id || payload?.chapter_id || null,
+          course_id: att.course_id || payload?.course_id || null,
+          lesson_id: att.lesson_id || payload?.lesson_id || null,
+        },
+        questions: payload?.questions || [],
+      })
+      .then((r) => {
+        const d = r.data || {};
+        return { id: d.id, test: normalizeTest(d) };
+      });
+  },
   gradingPending: () => http.get('/grading/pending').then((r) => r.data || []),
   gradingStats: () => http.get('/grading/stats').then((r) => r.data || { pending: 0, graded: 0 }),
   submission: (id) => http.get(`/grading/${id}`).then((r) => r.data),
@@ -337,8 +360,49 @@ const httpApi = {
   bunnyPlay: (id) => http.get(`/bunny/videos/${id}/play`).then((r) => r.data),
 };
 
+const WRITE_KEY =
+  /^(save|delete|create|update|upload|expire|resend|issue|assign|remove|bunnyUpload|bunnyCreate|bunnyDelete|uploadMedia|deleteMedia)/;
+// Never silently swap real academy data for mock — that hides 404/500s and shows wrong content.
+const NO_MOCK_FALLBACK = new Set([
+  'students',
+  'admins',
+  'teachers',
+  'communities',
+  'community',
+  'communityContext',
+  'courses',
+  'course',
+  'courseContext',
+  'chapters',
+  'chapter',
+  'chapterContext',
+  'lessons',
+  'lesson',
+  'lessonContext',
+  'tests',
+  'test',
+  'testContext',
+  'liveClasses',
+  'liveClass',
+  'overviewStats',
+  'settings',
+  'media',
+  'bunnyConfig',
+  'bunnyVideos',
+  'bunnyVideo',
+  'bunnyPlay',
+  'bunnyStatistics',
+  'storageConfig',
+  'gradingPending',
+  'gradingStats',
+  'submission',
+]);
+
 const resilientHttpApi = Object.fromEntries(
-  Object.entries(httpApi).map(([key, fn]) => [key, withFallback(fn, mockApi[key], key)])
+  Object.entries(httpApi).map(([key, fn]) => [
+    key,
+    WRITE_KEY.test(key) || NO_MOCK_FALLBACK.has(key) ? fn : withFallback(fn, mockApi[key], key),
+  ])
 );
 
 export const api = USE_MOCK ? mockApi : { ...mockApi, ...resilientHttpApi };

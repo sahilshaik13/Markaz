@@ -15,8 +15,8 @@ import { m, AnimatePresence } from 'framer-motion';
 const TABS = [
   { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
   { to: '/academy/communities', icon: BookOpen, key: 'communities' },
+  { to: '/academy/people', icon: Users, key: 'people' },
   { to: '/academy/live', icon: Video, key: 'liveClasses' },
-  { to: '/academy/stream', icon: Clapperboard, key: 'stream' },
   { to: '/academy/tests', icon: ClipboardCheck, key: 'testsGrading' },
 ];
 
@@ -90,6 +90,8 @@ export const MobileShell = () => {
                 <button onClick={() => setDrawer(false)} className="p-2"><X size={18} /></button>
               </div>
               <nav className="flex-1 p-3 space-y-1.5 overflow-y-auto">
+                <AppLink to="/academy/stream" onClick={() => setDrawer(false)} className={`sidebar-item ${isActive({to:'/academy/stream'})? 'active':''}`}><Clapperboard size={18} /> {t('nav.stream')}</AppLink>
+                <AppLink to="/academy/people" onClick={() => setDrawer(false)} className={`sidebar-item ${isActive({to:'/academy/people'})? 'active':''}`}><Users size={18} /> {t('nav.people')}</AppLink>
                 <AppLink to="/academy/settings" onClick={() => setDrawer(false)} className={`sidebar-item ${isActive({to:'/academy/settings'})? 'active':''}`}><Settings size={18} /> {t('nav.settings')}</AppLink>
                 <AppLink to="/app-selector" onClick={() => setDrawer(false)} className="sidebar-item">Switch Workspace</AppLink>
               </nav>

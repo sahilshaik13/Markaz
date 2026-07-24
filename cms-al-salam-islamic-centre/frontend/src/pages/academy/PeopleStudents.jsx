@@ -1,87 +1,59 @@
 import React, { useMemo, useState } from 'react';
 import useSWR, { mutate } from 'swr';
 import { useTranslation } from 'react-i18next';
-import { Link } from 'react-router-dom';
 import { toast } from 'sonner';
-import { Search, Download, Link2, SlidersHorizontal } from 'lucide-react';
+import { Search, Trash2 } from 'lucide-react';
 import { api } from '@/lib/api';
 import { PeopleTabs } from '@/components/shared/PeopleTabs';
 import { PeoplePagination } from '@/components/shared/PeoplePagination';
-import { Avatar, CategoryPill, StatusPill, ProgressBar } from '@/components/shared/Pills';
+import { ProgressBar } from '@/components/shared/Pills';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { useViewport } from '@/contexts/ViewportContext';
 import { usePagination } from '@/hooks/usePagination';
-import { localizedCourseName } from '@/lib/course';
 
 export default function PeopleStudentsPage() {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
   const { isMobile } = useViewport();
-  const { data: students = [] } = useSWR('students', api.students);
-  const { data: communities = [] } = useSWR('communities', api.communities);
-
+  const { data: students = [], error, isLoading } = useSWR('students', api.students);
   const [search, setSearch] = useState('');
-  const [communityFilter, setCommunityFilter] = useState('');
-  const [statusFilter, setStatusFilter] = useState('');
+  const [deletingId, setDeletingId] = useState(null);
 
   const filtered = useMemo(() => {
-    return students.filter((s) => {
-      const q = search.toLowerCase();
-      const matchesSearch =
-        !q ||
-        s.name.toLowerCase().includes(q) ||
-        s.email?.toLowerCase().includes(q);
-      const matchesCommunity = !communityFilter || s.community_id === communityFilter;
-      const matchesStatus = !statusFilter || s.status === statusFilter;
-      return matchesSearch && matchesCommunity && matchesStatus;
+    const q = search.trim().toLowerCase();
+    return (students || []).filter((s) => {
+      if (!q) return true;
+      return (
+        (s.name || '').toLowerCase().includes(q) ||
+        (s.email || '').toLowerCase().includes(q) ||
+        (s.community_label || '').toLowerCase().includes(q)
+      );
     });
-  }, [students, search, communityFilter, statusFilter]);
+  }, [students, search]);
 
   const { items, page, setPage, pageSize, setPageSize, total, totalPages, rangeStart, rangeEnd } =
     usePagination(filtered, { pageSize: 10 });
 
-  const handleResend = async (studentId) => {
+  const handleDelete = async (student) => {
+    const label = student.name || student.email || student.id;
+    if (!window.confirm(t('people.deleteStudentConfirm', { name: label }))) return;
+    setDeletingId(student.id);
     try {
-      const result = await api.resendAccessCode(studentId);
+      await api.deleteStudent(student.id);
       await mutate('students');
-      toast.success(t('people.codeResent', { code: result.access_code }));
+      toast.success(t('people.studentDeleted'));
     } catch (err) {
-      toast.error(err.message);
+      toast.error(err?.response?.data?.detail || err.message || t('people.deleteFailed'));
+    } finally {
+      setDeletingId(null);
     }
-  };
-
-  const handleExport = () => {
-    const rows = filtered.map((s) =>
-      [s.name, s.email, s.community?.name, s.progress, s.status, s.last_active].join(',')
-    );
-    const csv = ['Name,Email,Community,Progress,Status,Last Active', ...rows].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'students.csv';
-    a.click();
-    URL.revokeObjectURL(url);
-    toast.success(t('people.exported'));
   };
 
   return (
     <div data-testid="people-students">
       <PeopleTabs
         titleKey="people.students"
-        subtitleKey="people.studentsSubtitle"
+        subtitleKey="people.studentsListSubtitle"
         mobile={isMobile}
-        action={
-          <div className="flex gap-2">
-            {!isMobile && (
-              <button type="button" className="btn-outline-soft" onClick={handleExport}>
-                <Download size={14} /> {t('common.export')}
-              </button>
-            )}
-            <Link to="/academy/people/student-invites" className="btn-primary">
-              <Link2 size={14} /> {!isMobile && t('people.inviteStudent')}
-            </Link>
-          </div>
-        }
       />
 
       <div className={isMobile ? 'px-4' : 'px-4 shell-lg:px-8'}>
@@ -98,163 +70,126 @@ export default function PeopleStudentsPage() {
                 setPage(1);
               }}
               placeholder={t('people.searchStudents')}
-              className="input-field ltr:pl-9 rtl:pr-9 text-sm"
+              className="input-field ltr:pl-9 rtl:pr-9 w-full"
             />
           </div>
-          {!isMobile && (
-            <div className="flex gap-2 flex-wrap">
-              <select
-                className="input-field !w-auto text-sm"
-                value={communityFilter}
-                onChange={(e) => {
-                  setCommunityFilter(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <option value="">{t('people.allCommunities')}</option>
-                {communities.map((c) => (
-                  <option key={c.id} value={c.id}>
-                    {c.name}
-                  </option>
-                ))}
-              </select>
-              <select
-                className="input-field !w-auto text-sm"
-                value={statusFilter}
-                onChange={(e) => {
-                  setStatusFilter(e.target.value);
-                  setPage(1);
-                }}
-              >
-                <option value="">{t('people.allStatuses')}</option>
-                <option value="Active">{t('common.active')}</option>
-                <option value="Inactive">{t('common.inactive')}</option>
-              </select>
-              <button type="button" className="btn-outline-soft !text-xs">
-                <SlidersHorizontal size={12} /> {t('people.moreFilters')}
-              </button>
-            </div>
-          )}
         </div>
 
-        {!isMobile && (
-          <FadeIn delay={0.05} className="card-soft overflow-hidden">
-            <div className="grid grid-cols-12 gap-4 p-4 border-b border-[var(--outline)]/40 bg-white text-[var(--ink-soft)] font-semibold text-xs tracking-wider uppercase">
-              <div className="col-span-3">{t('people.table.student')}</div>
-              <div className="col-span-2">{t('people.table.community')}</div>
-              <div className="col-span-2">{t('people.table.courseProgress')}</div>
-              <div className="col-span-1">{t('people.table.status')}</div>
-              <div className="col-span-2">{t('people.table.lastActive')}</div>
-              <div className="col-span-1">{t('people.table.accessCode')}</div>
-              <div className="col-span-1 text-right">{t('people.table.actions')}</div>
-            </div>
-            <div className="divide-y divide-[var(--outline)]/30">
-              {items.map((s) => (
-                <div
-                  key={s.id}
-                  className="grid grid-cols-12 gap-4 p-4 items-center hover:bg-[var(--surface-container-low)]/40"
-                >
-                  <div className="col-span-3 flex items-center gap-3">
-                    <Avatar initials={s.initials} color={s.avatar_color} />
-                    <div>
-                      <div className="font-bold">{s.name}</div>
-                      <div className="text-[var(--ink-muted)] text-xs">{s.email}</div>
-                    </div>
-                  </div>
-                  <div className="col-span-2">
-                    {s.community && (
-                      <CategoryPill label={s.community.name} color={s.community.color} />
-                    )}
-                  </div>
-                  <div className="col-span-2">
-                    <div className="text-sm mb-1">
-                      {s.course ? localizedCourseName(s.course, i18n.language) : '—'}
-                    </div>
-                    <div className="flex items-center gap-2">
-                      <ProgressBar value={s.progress} color={s.community?.color || 'green'} />
-                      <span className="text-xs text-[var(--ink-muted)] font-medium">
-                        {s.progress}%
-                      </span>
-                    </div>
-                  </div>
-                  <div className="col-span-1">
-                    <StatusPill status={s.status} dot />
-                  </div>
-                  <div className="col-span-2 text-[var(--ink-muted)] text-sm">{s.last_active}</div>
-                  <div className="col-span-1">
-                    {s.access_code ? (
-                      <>
-                        <div className="text-[var(--accent-blue)] font-medium text-xs mb-0.5">
-                          {s.access_code}
-                        </div>
-                        <button
-                          type="button"
-                          className="text-[var(--brand-pink)] text-xs hover:underline"
-                          onClick={() => handleResend(s.id)}
-                        >
-                          {t('people.table.resend')}
-                        </button>
-                      </>
-                    ) : (
-                      <span className="text-[var(--ink-soft)]">—</span>
-                    )}
-                  </div>
-                  <div className="col-span-1 text-right">
-                    <Link
-                      to={`/academy/people/students/${s.id}`}
-                      className="px-4 py-1.5 border border-[var(--brand-pink)] text-[var(--brand-pink)] rounded-lg text-xs font-semibold hover:bg-[var(--brand-pink-tint)]"
-                    >
-                      {t('people.table.view')}
-                    </Link>
-                  </div>
-                </div>
-              ))}
-            </div>
-            <PeoplePagination
-              rangeStart={rangeStart}
-              rangeEnd={rangeEnd}
-              total={total}
-              page={page}
-              totalPages={totalPages}
-              pageSize={pageSize}
-              onPageChange={setPage}
-              onPageSizeChange={(n) => {
-                setPageSize(n);
-                setPage(1);
-              }}
-              label={t('people.students').toLowerCase()}
-            />
-          </FadeIn>
+        {error && (
+          <p className="text-sm text-[var(--status-error-text)] mb-3">
+            {error.message || t('people.loadFailed')}
+          </p>
         )}
 
-        {isMobile && (
-          <div className="space-y-3 mt-2 pb-4">
-            {items.map((s) => (
-              <Link
-                key={s.id}
-                to={`/academy/people/students/${s.id}`}
-                className="card-soft p-3 flex items-center gap-3"
-              >
-                <Avatar initials={s.initials} color={s.avatar_color} size={44} />
-                <div className="flex-1 min-w-0">
-                  <div className="flex items-center justify-between">
-                    <div className="font-bold text-sm truncate">{s.name}</div>
-                    <StatusPill status={s.status} className="!text-[10px]" />
-                  </div>
-                  <div className="text-[11px] text-[var(--ink-muted)] truncate">{s.email}</div>
-                  {s.course && (
-                    <div className="mt-2">
-                      <div className="text-[11px] text-[var(--ink-muted)] mb-1">
-                        {localizedCourseName(s.course, i18n.language)} · {s.progress}%
-                      </div>
-                      <ProgressBar value={s.progress} color={s.community?.color || 'green'} />
+        <FadeIn className="bg-white border border-[var(--outline)]/50 rounded-2xl overflow-hidden">
+          {isMobile ? (
+            <ul className="divide-y divide-[var(--outline)]/40">
+              {items.map((s) => (
+                <li key={s.id} className="p-4 space-y-2">
+                  <div className="flex justify-between gap-2">
+                    <div className="min-w-0">
+                      <p className="font-semibold text-sm truncate">{s.name}</p>
+                      <p className="text-xs text-[var(--ink-muted)] truncate">{s.email}</p>
                     </div>
+                    <button
+                      type="button"
+                      className="btn-outline-soft !text-xs !text-[var(--status-error-text)] shrink-0"
+                      disabled={deletingId === s.id}
+                      onClick={() => handleDelete(s)}
+                    >
+                      <Trash2 size={12} /> {t('common.delete')}
+                    </button>
+                  </div>
+                  <p className="text-xs text-[var(--ink-soft)]">
+                    {t('people.community')}: {s.community_label || '—'}
+                  </p>
+                  <div>
+                    <div className="flex justify-between text-[11px] mb-1">
+                      <span>{t('people.progress')}</span>
+                      <span>{s.progress_label || `${s.progress || 0}%`}</span>
+                    </div>
+                    <ProgressBar value={s.progress || 0} />
+                  </div>
+                </li>
+              ))}
+              {!isLoading && !items.length && (
+                <li className="p-8 text-center text-sm text-[var(--ink-muted)]">
+                  {t('common.noResults')}
+                </li>
+              )}
+            </ul>
+          ) : (
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm">
+                <thead>
+                  <tr className="text-left text-[var(--ink-muted)] border-b border-[var(--outline)]/40 bg-[var(--surface-container-low)]/50">
+                    <th className="px-4 py-3 font-semibold">{t('people.colName')}</th>
+                    <th className="px-4 py-3 font-semibold">{t('people.colEmail')}</th>
+                    <th className="px-4 py-3 font-semibold">{t('people.community')}</th>
+                    <th className="px-4 py-3 font-semibold min-w-[140px]">{t('people.progress')}</th>
+                    <th className="px-4 py-3 font-semibold w-28">{t('common.delete')}</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {items.map((s) => (
+                    <tr
+                      key={s.id}
+                      className="border-b border-[var(--outline)]/30 hover:bg-[var(--surface-container-low)]/30"
+                      data-testid={`student-row-${s.id}`}
+                    >
+                      <td className="px-4 py-3 font-medium">{s.name}</td>
+                      <td className="px-4 py-3 text-[var(--ink-muted)]">{s.email}</td>
+                      <td className="px-4 py-3">{s.community_label || '—'}</td>
+                      <td className="px-4 py-3">
+                        <div className="flex items-center gap-2">
+                          <div className="flex-1 min-w-[80px]">
+                            <ProgressBar value={s.progress || 0} />
+                          </div>
+                          <span className="text-xs text-[var(--ink-soft)] whitespace-nowrap">
+                            {s.progress_label || `${s.progress || 0}%`}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="px-4 py-3">
+                        <button
+                          type="button"
+                          className="btn-outline-soft !text-xs !text-[var(--status-error-text)]"
+                          disabled={deletingId === s.id}
+                          onClick={() => handleDelete(s)}
+                          data-testid={`delete-student-${s.id}`}
+                        >
+                          <Trash2 size={12} /> {t('common.delete')}
+                        </button>
+                      </td>
+                    </tr>
+                  ))}
+                  {!isLoading && !items.length && (
+                    <tr>
+                      <td colSpan={5} className="px-4 py-10 text-center text-[var(--ink-muted)]">
+                        {t('common.noResults')}
+                      </td>
+                    </tr>
                   )}
-                </div>
-              </Link>
-            ))}
-          </div>
-        )}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </FadeIn>
+
+        <PeoplePagination
+          page={page}
+          totalPages={totalPages}
+          pageSize={pageSize}
+          total={total}
+          rangeStart={rangeStart}
+          rangeEnd={rangeEnd}
+          onPageChange={setPage}
+          onPageSizeChange={(n) => {
+            setPageSize(n);
+            setPage(1);
+          }}
+          label={t('people.students').toLowerCase()}
+        />
       </div>
     </div>
   );

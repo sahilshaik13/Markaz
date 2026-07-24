@@ -28,11 +28,7 @@ import {
   LessonBuilderPage,
   MediaPickerRoutePage,
   PeopleStudentsPage,
-  PeopleTeachersPage,
-  StudentDetailPage,
-  TeacherDetailPage,
-  StudentInvitesPage,
-  TeacherInvitesPage,
+  PeopleAdminsPage,
   LiveClassesPage,
   LiveClassDetailPage,
   TestsListPage,
@@ -104,11 +100,12 @@ function AppRoutes() {
             />
             <Route path="content/*" element={<LegacyContentRedirect />} />
             <Route path="people" element={<PeopleStudentsPage />} />
-            <Route path="people/teachers" element={<PeopleTeachersPage />} />
-            <Route path="people/students/:studentId" element={<StudentDetailPage />} />
-            <Route path="people/teachers/:teacherId" element={<TeacherDetailPage />} />
-            <Route path="people/student-invites" element={<StudentInvitesPage />} />
-            <Route path="people/teacher-invites" element={<TeacherInvitesPage />} />
+            <Route path="people/admins" element={<PeopleAdminsPage />} />
+            <Route path="people/teachers" element={<Navigate to="/academy/people" replace />} />
+            <Route path="people/students/:studentId" element={<Navigate to="/academy/people" replace />} />
+            <Route path="people/teachers/:teacherId" element={<Navigate to="/academy/people" replace />} />
+            <Route path="people/student-invites" element={<Navigate to="/academy/people" replace />} />
+            <Route path="people/teacher-invites" element={<Navigate to="/academy/people" replace />} />
             <Route path="live" element={<LiveClassesPage />} />
             <Route path="live/:classId" element={<LiveClassDetailPage />} />
             <Route path="stream" element={<StreamPage />} />

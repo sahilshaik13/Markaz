@@ -60,7 +60,7 @@ export default function ChapterDetailMobile() {
           {(chapter.lessons || []).map((l, idx) => {
             const Icon = TYPE_ICON[l.type] || FileText;
             return (
-              <Link key={l.id} to={`/academy/communities/lesson/${l.id}`} className="card-soft p-3 flex items-center gap-3">
+              <Link key={l.id} to={`/academy/communities/lesson/${l.id}?chapter=${chapterId}`} className="card-soft p-3 flex items-center gap-3">
                 <div className="w-9 h-9 rounded-lg bg-[var(--brand-sage-tint)] text-[var(--brand-sage)] flex items-center justify-center font-bold text-xs shrink-0">{String(idx+1).padStart(2,'0')}</div>
                 <div className="w-9 h-9 rounded-full bg-[var(--brand-pink-tint)] text-[var(--brand-pink)] flex items-center justify-center shrink-0"><Icon size={14}/></div>
                 <div className="flex-1 min-w-0">

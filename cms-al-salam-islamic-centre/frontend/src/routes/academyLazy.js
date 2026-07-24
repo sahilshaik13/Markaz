@@ -20,15 +20,7 @@ export const LessonBuilderPage = lazy(() => academyScreens().then((m) => ({ defa
 export const MediaPickerRoutePage = lazy(() => academyScreens().then((m) => ({ default: m.MediaPickerRoutePage })));
 
 export const PeopleStudentsPage = lazy(() => import('@/pages/academy/PeopleStudents'));
-export const PeopleTeachersPage = lazy(() => import('@/pages/academy/PeopleTeachers'));
-export const StudentDetailPage = lazy(() => import('@/pages/academy/StudentDetail'));
-export const TeacherDetailPage = lazy(() => import('@/pages/academy/TeacherDetail'));
-export const StudentInvitesPage = lazy(() =>
-  import('@/pages/academy/Invites').then((m) => ({ default: m.StudentInvitesPage }))
-);
-export const TeacherInvitesPage = lazy(() =>
-  import('@/pages/academy/Invites').then((m) => ({ default: m.TeacherInvitesPage }))
-);
+export const PeopleAdminsPage = lazy(() => import('@/pages/academy/PeopleAdmins'));
 export const LiveClassesPage = lazy(() => import('@/pages/academy/LiveClasses'));
 export const LiveClassDetailPage = lazy(() => import('@/pages/academy/LiveClassDetail'));
 export const TestsListPage = lazy(() => import('@/pages/academy/TestsList'));

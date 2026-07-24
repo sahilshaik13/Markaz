@@ -181,10 +181,10 @@ export default function ChapterBuilderMobile() {
                   </div>
                 </div>
                 <div className="flex gap-2 mt-3">
-                  <Link to={`/academy/communities/lesson/${l.id}`} className="btn-outline-soft flex-1 !py-2 !text-xs !justify-center">
+                  <Link to={`/academy/communities/lesson/${l.id}?chapter=${chapterId}`} className="btn-outline-soft flex-1 !py-2 !text-xs !justify-center">
                     <Edit size={11} /> {t('common.edit')}
                   </Link>
-                  <Link to={`/academy/communities/lesson/${l.id}`} className="btn-primary flex-1 !py-2 !text-xs !justify-center">
+                  <Link to={`/academy/communities/lesson/${l.id}?chapter=${chapterId}`} className="btn-primary flex-1 !py-2 !text-xs !justify-center">
                     {t('common.open')} <ArrowRight size={11} />
                   </Link>
                 </div>

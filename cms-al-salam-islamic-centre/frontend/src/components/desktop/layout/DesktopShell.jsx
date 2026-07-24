@@ -1,6 +1,6 @@
 import React, { Suspense } from 'react';
 import { useLocation, Outlet } from 'react-router-dom';
-import { LayoutGrid, BookOpen, Video, ClipboardCheck, ChevronDown, Clapperboard } from 'lucide-react';
+import { LayoutGrid, BookOpen, Video, ClipboardCheck, ChevronDown, Clapperboard, Users } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { LoginLogo } from '@/components/login/LoginLogo';
 import { LanguageToggle } from '@/components/shared/LanguageToggle';
@@ -15,6 +15,7 @@ import { useAppNavigate } from '@/hooks/useAppNavigate';
 const NAV = [
   { to: '/academy', icon: LayoutGrid, key: 'overview', exact: true },
   { to: '/academy/communities', icon: BookOpen, key: 'communities' },
+  { to: '/academy/people', icon: Users, key: 'people' },
   { to: '/academy/live', icon: Video, key: 'liveClasses' },
   { to: '/academy/stream', icon: Clapperboard, key: 'stream' },
   { to: '/academy/tests', icon: ClipboardCheck, key: 'testsGrading' },

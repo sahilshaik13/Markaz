@@ -31,18 +31,22 @@ function lessonToForm(lesson, context) {
 
 export function useLessonEditor(lessonId) {
   const [searchParams] = useSearchParams();
-  const chapterId = searchParams.get('chapter') || '';
+  const chapterFromQuery = searchParams.get('chapter') || '';
   const navigate = useNavigate();
   const snapshotReady = useRef(false);
 
   const swrKey = useMemo(
-    () => ['lessonContext', lessonId, chapterId],
-    [lessonId, chapterId]
+    () => ['lessonContext', lessonId, chapterFromQuery],
+    [lessonId, chapterFromQuery]
   );
   const { data: context, isLoading, error } = useSWR(
     lessonId && lessonId !== 'new' ? swrKey : null,
-    () => api.lessonContext(lessonId, chapterId)
+    () => api.lessonContext(lessonId, chapterFromQuery || undefined)
   );
+
+  // Links often omit `?chapter=`; use the loaded lesson's chapter_id.
+  const chapterId =
+    chapterFromQuery || context?.lesson?.chapter_id || context?.chapter?.id || '';
 
   const [form, setForm] = useState(emptyForm);
   const [savedForm, setSavedForm] = useState(null);
@@ -59,7 +63,7 @@ export function useLessonEditor(lessonId) {
     setForm(emptyForm);
     setSavedForm(null);
     setFeedback(null);
-  }, [lessonId, chapterId]);
+  }, [lessonId, chapterFromQuery]);
 
   useEffect(() => {
     if (!context?.lesson || snapshotReady.current) return;
@@ -89,10 +93,19 @@ export function useLessonEditor(lessonId) {
         return null;
       }
       if (!isFormDirty(form, savedForm)) return lessonId || null;
+      const resolvedChapterId =
+        chapterId || form.chapter_id || context?.lesson?.chapter_id || '';
+      if (!resolvedChapterId) {
+        setFeedback({ action: 'error', message: 'chapter_id required' });
+        return null;
+      }
       setSaving(true);
       setFeedback(null);
       try {
-        await api.saveLesson(lessonId, chapterId, form, action);
+        await api.saveLesson(lessonId, resolvedChapterId, {
+          ...form,
+          chapter_id: resolvedChapterId,
+        }, action);
         const nextForm = {
           ...form,
           status: action === 'publish' ? 'Published' : 'Draft',
@@ -114,7 +127,7 @@ export function useLessonEditor(lessonId) {
         setSaving(false);
       }
     },
-    [chapterId, form, lessonId, navigate, savedForm, swrKey]
+    [chapterId, context, form, lessonId, navigate, savedForm, swrKey]
   );
 
   const saveDraft = useCallback(() => save('draft'), [save]);

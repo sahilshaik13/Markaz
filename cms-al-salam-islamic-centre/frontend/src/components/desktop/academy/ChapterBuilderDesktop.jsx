@@ -296,13 +296,13 @@ export default function ChapterBuilderDesktop() {
                       </div>
                       <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto sm:ml-auto">
                         <Link
-                          to={`/academy/communities/lesson/${l.id}`}
+                          to={`/academy/communities/lesson/${l.id}?chapter=${chapterId}`}
                           className="btn-outline-soft !py-1.5 !px-3 !text-xs"
                         >
                           <Edit size={11} /> {t('common.edit')}
                         </Link>
                         <Link
-                          to={`/academy/communities/lesson/${l.id}`}
+                          to={`/academy/communities/lesson/${l.id}?chapter=${chapterId}`}
                           className="btn-primary !py-1.5 !px-3 !text-xs"
                         >
                           {t('common.open')} <ArrowRight size={12} />
