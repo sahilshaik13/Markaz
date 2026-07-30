@@ -1,3 +1,5 @@
+import { clearAllTestDrafts } from "@/lib/testDraft";
+
 /** Fired when the API rejects the auth token (401). */
 export const STUDENT_SESSION_EXPIRED = "mas:student-session-expired";
 
@@ -9,6 +11,7 @@ const STUDENT_KEYS = [
 
 export function clearStudentSessionStorage() {
   STUDENT_KEYS.forEach((k) => localStorage.removeItem(k));
+  clearAllTestDrafts();
 }
 
 /** Clear storage and notify the app to log out + redirect. */

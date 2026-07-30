@@ -23,12 +23,26 @@ class SubmitBody(BaseModel):
     answers: dict[str, Any] = {}
 
 
+_MCQ_TYPES = frozenset(
+    {
+        "multiple choice",
+        "mcq",
+        "listen_mcq",
+    }
+)
+
+
+def _is_mcq(question: dict) -> bool:
+    return str(question.get("type") or "").strip().lower() in _MCQ_TYPES
+
+
 def _auto_score(questions: list[dict], answers: dict) -> tuple[float, bool, int]:
+    """Score from MCQ only. Non-MCQ answers are stored but do not affect the mark."""
     if not questions:
         return 0.0, False, 70
-    graded = [q for q in questions if q.get("type") in ("Multiple Choice", "True / False", "Matching")]
+    graded = [q for q in questions if _is_mcq(q)]
     if not graded:
-        return 100.0, True, 70
+        return 0.0, False, 70
     correct = 0
     for q in graded:
         ans = answers.get(q["id"])

@@ -10,7 +10,7 @@ import React, {
 import { loadSessionProgress, saveSessionProgress } from "@/lib/sessionProgress";
 import { courseModules, communities } from "@/data/mockData";
 import {
-  getAssessment,
+  findAssessment,
   getAssessmentQuestions,
   computeAssessmentScore,
   buildEmptyTestSession,
@@ -281,8 +281,8 @@ export function ProgressProvider({ children }) {
           if (lesson.status === "test") {
             const assessmentId = lesson.assessmentId ?? lesson.id;
             const session = testSessions[testKey(courseId, assessmentId)];
-            const assessment = getAssessment(assessmentId);
-            const totalQ = assessment.questions.length;
+            const assessment = findAssessment(assessmentId);
+            const totalQ = assessment?.questions?.length ?? 0;
             const answered = session ? Object.keys(session.answers).length : 0;
             const checked = session
               ? Object.keys(session.revealed).filter((id) => session.revealed[id]).length
@@ -317,10 +317,10 @@ export function ProgressProvider({ children }) {
               testAnswered: answered,
               testChecked: checked,
               testTotal: totalQ,
-              assessmentTitle: assessment.title,
-              assessmentTitleAr: assessment.titleAr,
-              assessmentSubtitle: assessment.subtitle,
-              assessmentSubtitleAr: assessment.subtitleAr,
+              assessmentTitle: assessment?.title || lesson.title,
+              assessmentTitleAr: assessment?.titleAr || lesson.titleAr,
+              assessmentSubtitle: assessment?.subtitle || "",
+              assessmentSubtitleAr: assessment?.subtitleAr || "",
             };
           }
 
@@ -617,25 +617,16 @@ export function ProgressProvider({ children }) {
       let score = 0;
       let passed = false;
       if (localStorage.getItem("mas_student_token")) {
-        try {
-          const row = await studentApi.submitTest(testId, {
-            course_id: courseId,
-            answers,
-          });
-          score = row.score ?? 0;
-          passed = Boolean(row.passed);
-        } catch (err) {
-          // Fall back to local mock scoring for offline/demo
-          try {
-            score = computeAssessmentScore({ ...current, answers }, testId);
-            passed = score >= getAssessment(testId).passingScore;
-          } catch {
-            throw err;
-          }
-        }
+        const row = await studentApi.submitTest(testId, {
+          course_id: courseId,
+          answers,
+        });
+        score = row.score ?? 0;
+        passed = Boolean(row.passed);
       } else {
         score = computeAssessmentScore({ ...current, answers }, testId);
-        passed = score >= getAssessment(testId).passingScore;
+        const assessment = findAssessment(testId);
+        passed = score >= (assessment?.passingScore ?? 70);
       }
 
       if (passed) unlockNextModuleAfterTest(courseId, testId);
@@ -666,8 +657,9 @@ export function ProgressProvider({ children }) {
           const assessmentId = lesson.assessmentId ?? lesson.id;
           const session = testSessions[testKey(course.id, assessmentId)];
           if (session?.submitted) {
-            const assessment = getAssessment(assessmentId);
-            if ((session.score ?? 0) >= assessment.passingScore) testsPassed += 1;
+            const assessment = findAssessment(assessmentId);
+            const passMark = assessment?.passingScore ?? 70;
+            if ((session.score ?? 0) >= passMark) testsPassed += 1;
           }
         }
       }

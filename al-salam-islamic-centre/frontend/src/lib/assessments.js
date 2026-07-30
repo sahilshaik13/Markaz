@@ -84,18 +84,41 @@ export function getAssessmentForModule(moduleId) {
   return assessmentId ? getAssessment(assessmentId) : null;
 }
 
+/** API-loaded assessments (keyed by real test ids like test-tajweed-1). */
+const runtimeAssessments = Object.create(null);
+
+export const EMPTY_TEST_SESSION = {
+  currentQuestionId: null,
+  answers: {},
+  revealed: {},
+  submitted: false,
+  score: null,
+};
+
+/** Keep API assessments in sync with mock helpers used by ProgressContext. */
+export function registerAssessment(assessment) {
+  if (!assessment?.id) return assessment;
+  runtimeAssessments[assessment.id] = assessment;
+  return assessment;
+}
+
 export function resolveAssessmentId(testOrLessonId, moduleId = null) {
-  if (testOrLessonId && assessmentTests[testOrLessonId]) {
-    const assessment = assessmentTests[testOrLessonId];
-    if (moduleId && assessment.moduleId !== moduleId) return null;
+  if (testOrLessonId && (assessmentTests[testOrLessonId] || runtimeAssessments[testOrLessonId])) {
+    const assessment = assessmentTests[testOrLessonId] || runtimeAssessments[testOrLessonId];
+    if (moduleId && assessment.moduleId && assessment.moduleId !== moduleId) return null;
     return testOrLessonId;
   }
   if (moduleId) return getAssessmentIdForModule(moduleId);
   return null;
 }
 
+export function findAssessment(testId) {
+  if (!testId) return null;
+  return assessmentTests[testId] || runtimeAssessments[testId] || null;
+}
+
 export function getAssessment(testId) {
-  const assessment = assessmentTests[testId];
+  const assessment = findAssessment(testId);
   if (!assessment) {
     throw new Error(`Unknown assessment: ${testId}`);
   }
@@ -103,7 +126,7 @@ export function getAssessment(testId) {
 }
 
 export function getAssessmentQuestions(testId) {
-  return getAssessment(testId).questions;
+  return findAssessment(testId)?.questions || [];
 }
 
 export function getAssessmentQuestionCount(testId) {
@@ -112,7 +135,7 @@ export function getAssessmentQuestionCount(testId) {
 
 export function getQuestionCorrectAnswer(testId, questionId) {
   const q = getAssessmentQuestions(testId).find((item) => item.id === questionId);
-  return q?.correct ?? "b";
+  return q?.correct ?? null;
 }
 
 export function computeAssessmentScore(session, testId) {
@@ -120,13 +143,16 @@ export function computeAssessmentScore(session, testId) {
   if (!questions.length) return 0;
   let correct = 0;
   for (const q of questions) {
-    if (session.answers[q.id] === q.correct) correct += 1;
+    if (String(session.answers[q.id]) === String(q.correct)) correct += 1;
   }
   return Math.round((correct / questions.length) * 100);
 }
 
 export function buildEmptyTestSession(testId) {
-  const assessment = getAssessment(testId);
+  const assessment = findAssessment(testId);
+  if (!assessment) {
+    return { ...EMPTY_TEST_SESSION, answers: {}, revealed: {} };
+  }
   const init = assessment.initialSession;
   const firstQuestionId = assessment.questions[0]?.id ?? null;
   return {
@@ -142,7 +168,7 @@ export function getModuleAssessmentFromLesson(lesson) {
   const assessmentId = lesson.assessmentId ?? lesson.id;
   return {
     assessmentId,
-    assessment: getAssessment(assessmentId),
+    assessment: findAssessment(assessmentId),
   };
 }
 
@@ -152,11 +178,13 @@ export function listModuleAssessments() {
       const testLesson = mod.lessons.find((l) => l.status === "test");
       if (!testLesson) return null;
       const assessmentId = testLesson.assessmentId ?? testLesson.id;
+      const assessment = findAssessment(assessmentId);
+      if (!assessment) return null;
       return {
         moduleId: mod.id,
         moduleTitle: mod.title,
         assessmentId,
-        assessment: getAssessment(assessmentId),
+        assessment,
         lessonTitle: testLesson.title,
       };
     })

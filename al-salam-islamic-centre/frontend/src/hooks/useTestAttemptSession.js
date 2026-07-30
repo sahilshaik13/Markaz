@@ -7,9 +7,11 @@ import { studentApi } from "@/lib/studentApi";
 import { mapApiTest } from "@/lib/mapApiContent";
 import {
   getAssessment,
+  registerAssessment,
   getQuestionCorrectAnswer,
   computeAssessmentScore,
 } from "@/lib/assessments";
+import { loadTestDraft, saveTestDraft, clearTestDraft } from "@/lib/testDraft";
 
 const EMPTY_SESSION = {
   currentQuestionId: null,
@@ -18,6 +20,37 @@ const EMPTY_SESSION = {
   submitted: false,
   score: null,
 };
+
+function sessionFromAssessment(questions, courseId, testId) {
+  const draft = loadTestDraft(courseId, testId);
+  const firstId = questions[0]?.id ?? null;
+  const questionIds = new Set(questions.map((q) => q.id));
+  if (!draft) {
+    return {
+      currentQuestionId: firstId,
+      answers: {},
+      revealed: {},
+      submitted: false,
+      score: null,
+    };
+  }
+  const answers = Object.fromEntries(
+    Object.entries(draft.answers || {}).filter(([id]) => questionIds.has(id))
+  );
+  const revealed = Object.fromEntries(
+    Object.entries(draft.revealed || {}).filter(([id]) => questionIds.has(id))
+  );
+  const currentQuestionId = questionIds.has(draft.currentQuestionId)
+    ? draft.currentQuestionId
+    : firstId;
+  return {
+    currentQuestionId,
+    answers,
+    revealed,
+    submitted: false,
+    score: null,
+  };
+}
 
 function trackerFor(session, question, currentQuestionId) {
   if (question.id === currentQuestionId) return "current";
@@ -69,14 +102,9 @@ export function useTestAttemptSession(courseId, testId) {
           const doc = await studentApi.test(testId);
           if (cancelled) return;
           const mapped = mapApiTest(doc);
+          registerAssessment(mapped);
           setAssessment(mapped);
-          setSession({
-            currentQuestionId: mapped.questions[0]?.id ?? null,
-            answers: {},
-            revealed: {},
-            submitted: false,
-            score: null,
-          });
+          setSession(sessionFromAssessment(mapped.questions || [], courseId, testId));
           return;
         }
       } catch {
@@ -86,7 +114,7 @@ export function useTestAttemptSession(courseId, testId) {
       try {
         const mock = getAssessment(testId);
         if (cancelled) return;
-        setAssessment({
+        const mapped = {
           id: mock.id,
           title: mock.title,
           titleAr: mock.titleAr,
@@ -100,14 +128,10 @@ export function useTestAttemptSession(courseId, testId) {
             prompt: q.prompt,
             correct: q.correct,
           })),
-        });
-        setSession({
-          currentQuestionId: mock.questions[0]?.id ?? null,
-          answers: {},
-          revealed: {},
-          submitted: false,
-          score: null,
-        });
+        };
+        setAssessment(mapped);
+        registerAssessment(mock);
+        setSession(sessionFromAssessment(mapped.questions, courseId, testId));
       } catch {
         if (!cancelled) setAssessment(null);
       }
@@ -120,7 +144,16 @@ export function useTestAttemptSession(courseId, testId) {
     return () => {
       cancelled = true;
     };
-  }, [testId]);
+  }, [courseId, testId]);
+
+  useEffect(() => {
+    if (loading || !courseId || !testId || !assessment || session.submitted) return;
+    saveTestDraft(courseId, testId, {
+      currentQuestionId: session.currentQuestionId,
+      answers: session.answers,
+      revealed: session.revealed,
+    });
+  }, [session, loading, courseId, testId, assessment]);
 
   useEffect(() => {
     if (loading || !unlockReady) return;
@@ -184,12 +217,35 @@ export function useTestAttemptSession(courseId, testId) {
 
   const selectOption = useCallback((optionId) => {
     if (currentQuestionId == null) return;
+    
+    const isInstantAutoAdvance =
+      currentQuestion &&
+      ["Multiple Choice", "True / False", "True/False", "mcq", "listen_mcq"].includes(
+        currentQuestion.type || "Multiple Choice"
+      );
+
     setSession((s) => ({
       ...s,
       answers: { ...s.answers, [currentQuestionId]: optionId },
-      revealed: { ...s.revealed, [currentQuestionId]: false },
+      revealed: { 
+        ...s.revealed, 
+        [currentQuestionId]: isInstantAutoAdvance ? true : false 
+      },
     }));
-  }, [currentQuestionId]);
+
+    if (isInstantAutoAdvance) {
+      setTimeout(() => {
+        setSession((s) => {
+          if (s.currentQuestionId !== currentQuestionId) return s;
+          const idx = questions.findIndex((q) => q.id === currentQuestionId);
+          if (idx >= 0 && idx < questions.length - 1) {
+            return { ...s, currentQuestionId: questions[idx + 1].id };
+          }
+          return s;
+        });
+      }, 1200);
+    }
+  }, [currentQuestionId, currentQuestion, questions]);
 
   const handlePrevious = useCallback(() => {
     const idx = questions.findIndex((q) => q.id === currentQuestionId);
@@ -258,6 +314,7 @@ export function useTestAttemptSession(courseId, testId) {
     }
     try {
       const result = await submitTestProgress(courseId, testId, session.answers);
+      clearTestDraft(courseId, testId);
       const score =
         result?.score ??
         (() => {

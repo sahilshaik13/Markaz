@@ -68,8 +68,12 @@ export function isModuleLessonsComplete(lessonStatuses, courseId, moduleId) {
 export function isTestPassed(testSessions, courseId, testId) {
   const session = testSessions[`${courseId}:${testId}`];
   if (!session?.submitted) return false;
-  const assessment = getAssessment(testId);
-  return (session.score ?? 0) >= assessment.passingScore;
+  try {
+    const assessment = getAssessment(testId);
+    return (session.score ?? 0) >= (assessment.passingScore ?? 70);
+  } catch {
+    return (session.score ?? 0) >= 70;
+  }
 }
 
 export function getModuleIndex(moduleId) {
