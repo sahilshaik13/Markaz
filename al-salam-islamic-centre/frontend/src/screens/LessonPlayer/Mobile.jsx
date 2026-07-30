@@ -158,7 +158,7 @@ export default function LessonPlayerMobile() {
           </div>
         </div>
 
-        <div className="flex flex-col gap-2">
+        <div className="flex flex-col gap-2 pb-10">
           <button
             data-testid="previous-lesson-btn"
             onClick={goBack}

@@ -156,7 +156,7 @@ export default function LessonPlayerDesktop() {
           </div>
         </div>
 
-        <div className="flex flex-row items-center justify-between gap-4">
+        <div className="flex flex-row items-center justify-between gap-4 pb-8 sm:pb-16">
           <button
             data-testid="previous-lesson-btn"
             onClick={goBack}

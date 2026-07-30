@@ -211,11 +211,20 @@ export function ProgressProvider({ children }) {
             completed: Boolean(les.completed),
           };
         }
+        const testId = ch.test?.test_id || ch.test_id;
+        if (testId) {
+          map[testId] = {
+            can_access: Boolean(ch.test?.can_access),
+            completed: Boolean(ch.test?.completed),
+            is_test: true,
+          };
+        }
       }
       setApiUnlockMaps((prev) => ({ ...prev, [courseId]: map }));
       setLessonStatuses((prev) => {
         const next = { ...prev };
         for (const [lid, st] of Object.entries(map)) {
+          if (st.is_test) continue;
           const key = lessonKey(courseId, lid);
           if (st.completed) next[key] = "completed";
           else if (st.can_access && next[key] !== "completed") next[key] = "progress";
@@ -406,15 +415,19 @@ export function ProgressProvider({ children }) {
 
   const canAccessTest = useCallback(
     (courseId, testId) => {
+      if (!courseId || !testId) return false;
+      const api = apiUnlockMaps[courseId]?.[testId];
+      if (api) return Boolean(api.can_access || api.completed);
+
       const item = getCoursePath().find((p) => p.id === testId && p.type === "test");
       if (!item) {
-        // Optional chapter tests from API — accessible once linked from course UI
-        return Boolean(testId);
+        // API course: keep locked until unlock map hydrates with can_access
+        return false;
       }
       if (!isModuleUnlocked(lessonStatuses, testSessions, courseId, item.moduleId)) return false;
       return isModuleLessonsComplete(lessonStatuses, courseId, item.moduleId);
     },
-    [lessonStatuses, testSessions]
+    [apiUnlockMaps, lessonStatuses, testSessions]
   );
 
   const getCourseTrackerItems = useCallback(

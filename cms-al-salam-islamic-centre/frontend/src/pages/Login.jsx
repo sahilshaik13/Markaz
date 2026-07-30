@@ -37,7 +37,7 @@ export default function LoginPage() {
   return (
     <div
       dir="ltr"
-      className="relative min-h-screen overflow-hidden bg-[var(--surface)]"
+      className="relative min-h-screen overflow-hidden bg-[#fefefe]"
     >
       <LoginColorPalette />
 

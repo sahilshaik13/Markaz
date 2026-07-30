@@ -206,7 +206,18 @@ export function useCourseDetailScreen(courseId) {
     goTest,
     handleContinue,
     continueLabel,
-    canAccessLesson: (cid, lid) => canAccessLesson(cid || courseId, lid),
-    canAccessTest: (cid, tid) => canAccessTest(cid || courseId, tid),
+    // Screens call with one id; ProgressContext expects (courseId, id).
+    canAccessLesson: (lessonOrCourseId, maybeLessonId) => {
+      if (maybeLessonId !== undefined) {
+        return canAccessLesson(lessonOrCourseId || courseId, maybeLessonId);
+      }
+      return canAccessLesson(courseId, lessonOrCourseId);
+    },
+    canAccessTest: (testOrCourseId, maybeTestId) => {
+      if (maybeTestId !== undefined) {
+        return canAccessTest(testOrCourseId || courseId, maybeTestId);
+      }
+      return canAccessTest(courseId, testOrCourseId);
+    },
   };
 }

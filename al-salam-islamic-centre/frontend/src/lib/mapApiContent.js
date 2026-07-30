@@ -154,7 +154,7 @@ export function mapApiCourseDetail(doc) {
       description: lesson.description || "",
       testId: lesson.test_id || null,
     }));
-    const testId = ch.test_id || ch.test?.id;
+    const testId = ch.test_id || ch.test?.test_id || ch.test?.id;
     if (testId) {
       lessons.push({
         id: testId,

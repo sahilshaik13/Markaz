@@ -34,11 +34,29 @@ function trackerFor(session, question, currentQuestionId) {
 export function useTestAttemptSession(courseId, testId) {
   const navigate = useNavigate();
   const { t, l } = useApp();
-  const { canAccessTest, submitTest: submitTestProgress } = useProgress();
+  const { canAccessTest, submitTest: submitTestProgress, hydrateCourseUnlock } = useProgress();
 
   const [assessment, setAssessment] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [unlockReady, setUnlockReady] = useState(false);
   const [session, setSession] = useState(EMPTY_SESSION);
+
+  useEffect(() => {
+    if (!courseId || !localStorage.getItem("mas_student_token")) {
+      setUnlockReady(true);
+      return;
+    }
+    let cancelled = false;
+    setUnlockReady(false);
+    hydrateCourseUnlock(courseId)
+      .catch(() => null)
+      .finally(() => {
+        if (!cancelled) setUnlockReady(true);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, [courseId, hydrateCourseUnlock]);
 
   useEffect(() => {
     if (!testId) return;
@@ -105,7 +123,7 @@ export function useTestAttemptSession(courseId, testId) {
   }, [testId]);
 
   useEffect(() => {
-    if (loading) return;
+    if (loading || !unlockReady) return;
     if (!testId || !assessment) {
       navigate(`/course/${courseId}`, { replace: true });
       return;
@@ -114,7 +132,7 @@ export function useTestAttemptSession(courseId, testId) {
       toast.message(t("finishAssessmentGate"));
       navigate(`/course/${courseId}`, { replace: true });
     }
-  }, [courseId, testId, assessment, canAccessTest, navigate, t, loading]);
+  }, [courseId, testId, assessment, canAccessTest, navigate, t, loading, unlockReady]);
 
   const questions = useMemo(() => {
     if (!assessment) return [];
@@ -305,7 +323,7 @@ export function useTestAttemptSession(courseId, testId) {
 
   return useMemo(
     () => ({
-      loading,
+      loading: loading || !unlockReady,
       assessment: assessment
         ? {
             ...assessment,
@@ -342,6 +360,7 @@ export function useTestAttemptSession(courseId, testId) {
     }),
     [
       loading,
+      unlockReady,
       assessment,
       questions,
       currentQuestion,
