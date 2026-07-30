@@ -15,6 +15,13 @@ export function useLessonScreen(courseId, lessonId, lang) {
     () => studentApi.chapter(lesson.chapter_id)
   );
 
+  const chapterTestId = chapter?.test_id || chapter?.test?.id || chapter?.test?.test_id || null;
+
+  const { data: chapterTest } = useSWR(
+    chapterTestId ? ["test", chapterTestId] : null,
+    () => studentApi.test(chapterTestId)
+  );
+
   const chapterName = chapter?.name || chapter?.title || "";
 
   return useMemo(() => {
@@ -28,6 +35,31 @@ export function useLessonScreen(courseId, lessonId, lang) {
           lang
         )
       : "";
+
+    const questions = Array.isArray(chapterTest?.questions) ? chapterTest.questions : [];
+    const questionCount =
+      questions.length ||
+      Number(chapterTest?.questions_count) ||
+      Number(chapter?.test?.questions_count) ||
+      0;
+
+    const attachedAssessment =
+      chapterTestId && chapterTest
+        ? {
+            id: chapterTestId,
+            title:
+              pickLocalized(
+                {
+                  title: chapterTest.name || chapterTest.title || "",
+                  titleAr: chapterTest.name_ar || chapterTest.title_ar || "",
+                },
+                "title",
+                lang
+              ) || (lang === "ar" ? "اختبار الفصل" : "Chapter assessment"),
+            questionCount,
+          }
+        : null;
+
     return {
       loading: Boolean(lessonId) && isLoading && !lesson,
       error: error?.message || "",
@@ -43,6 +75,7 @@ export function useLessonScreen(courseId, lessonId, lang) {
       materials: Array.isArray(lesson?.materials) ? lesson.materials : [],
       bunnyVideoId: lesson?.bunny_video_id || "",
       description: lesson?.description || "",
+      attachedAssessment,
     };
-  }, [lesson, chapterName, lang, isLoading, error, lessonId]);
+  }, [lesson, chapter, chapterName, chapterTest, chapterTestId, lang, isLoading, error, lessonId]);
 }

@@ -25,7 +25,7 @@ export default function LessonPlayerDesktop() {
   const navigate = useNavigate();
   const { t, lang, isRTL } = useApp();
   const { markLessonComplete, canAccessLesson, hydrateCourseUnlock } = useProgress();
-  const { lessonTitle, moduleChip, materialTitle, materialSub, materials, loading, bunnyVideoId } = useLessonScreen(
+  const { lessonTitle, moduleChip, materialTitle, materialSub, materials, loading, bunnyVideoId, attachedAssessment } = useLessonScreen(
     id,
     lessonId,
     lang
@@ -146,13 +146,18 @@ export default function LessonPlayerDesktop() {
             ) : (
               <MaterialItem icon={FileText} bg="bg-brand-green" title={materialTitle} sub={materialSub} />
             )}
-            <hr className="border-brand-gray-2 my-2" />
-            <MaterialItem
-              icon={HelpCircle}
-              bg="bg-brand-pink"
-              title={t("attachedTest")}
-              sub={t("attachedTestSub", { count: 10 })}
-            />
+            {attachedAssessment && (
+              <>
+                <hr className="border-brand-gray-2 my-2" />
+                <MaterialItem
+                  icon={HelpCircle}
+                  bg="bg-brand-pink"
+                  title={attachedAssessment.title || t("attachedTest")}
+                  sub={t("attachedTestSub", { count: attachedAssessment.questionCount })}
+                  onClick={() => navigate(`/course/${id}/test/${attachedAssessment.id}`)}
+                />
+              </>
+            )}
           </div>
         </div>
 
@@ -181,15 +186,13 @@ export default function LessonPlayerDesktop() {
   );
 }
 
-function MaterialItem({ icon: Icon, bg, title, sub, href }) {
-  return (
-    <a
-      href={href || "#"}
-      target={href ? "_blank" : undefined}
-      rel={href ? "noreferrer" : undefined}
-      onClick={href ? undefined : (e) => e.preventDefault()}
-      className="flex items-center justify-between p-4 rounded-2xl hover:bg-brand-surface-soft/60 transition-all duration-500 group"
-    >
+function MaterialItem({ icon: Icon, bg, title, sub, href, onClick }) {
+  const interactive = Boolean(href || onClick);
+  const className =
+    "flex items-center justify-between p-4 rounded-2xl hover:bg-brand-surface-soft/60 transition-all duration-500 group w-full text-start";
+
+  const body = (
+    <>
       <div className="flex items-center gap-4">
         <div className={`w-12 h-12 rounded-[0.7em] ${bg} text-brand-dark flex items-center justify-center`}>
           <Icon size={20} strokeWidth={1.7} />
@@ -200,6 +203,28 @@ function MaterialItem({ icon: Icon, bg, title, sub, href }) {
         </div>
       </div>
       <ChevronRight size={16} className="text-brand-dark/40 group-hover:text-brand-dark transition-colors duration-500" />
-    </a>
+    </>
+  );
+
+  if (href) {
+    return (
+      <a href={href} target="_blank" rel="noreferrer" className={className}>
+        {body}
+      </a>
+    );
+  }
+
+  if (onClick) {
+    return (
+      <button type="button" onClick={onClick} className={className}>
+        {body}
+      </button>
+    );
+  }
+
+  return (
+    <div className={`${className} ${interactive ? "" : "cursor-default"}`}>
+      {body}
+    </div>
   );
 }

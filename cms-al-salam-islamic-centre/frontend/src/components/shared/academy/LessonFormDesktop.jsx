@@ -3,11 +3,7 @@ import { Link } from 'react-router-dom';
 import {
   Play,
   PlayCircle,
-  Link as LinkIcon,
   Image as ImageIcon,
-  ClipboardList,
-  X,
-  ChevronDown,
   BookOpen,
   Layers,
   Clock,
@@ -15,7 +11,6 @@ import {
 } from 'lucide-react';
 import { FadeIn } from '@/components/shared/PageTransition';
 import { EditorTranslationHint } from '@/components/shared/EditorTranslationHint';
-import { localizedName } from '@/lib/content';
 import LessonBunnyUpload from '@/components/shared/academy/LessonBunnyUpload';
 import LessonMaterialsUpload from '@/components/shared/academy/LessonMaterialsUpload';
 import BunnyPlayer from '@/components/shared/BunnyPlayer';
@@ -52,13 +47,6 @@ export default function LessonFormDesktop({
   chapterLink,
 }) {
   const course = context?.course;
-  const attachedTest = context?.test;
-  const selectedTest =
-    form.test_id && attachedTest?.id === form.test_id
-      ? attachedTest
-      : form.test_id
-        ? { id: form.test_id, name: localizedName(attachedTest, i18n.language) || attachedTest?.name || form.test_id }
-        : null;
 
   const duration = context?.lesson?.duration
     ? `~ ${context.lesson.duration}`
@@ -165,51 +153,6 @@ export default function LessonFormDesktop({
               >
                 <ImageIcon size={12} /> {t('lesson.chooseMedia')}
               </Link>
-            </div>
-          </div>
-
-          <div>
-            <label className="block text-sm font-medium mb-1">
-              {t('lesson.attachTest')}{' '}
-              <span className="text-[var(--ink-soft)] font-normal">({t('common.optional')})</span>
-            </label>
-            <p className="text-xs text-[var(--ink-muted)] mb-2">{t('lesson.attachTestDesc')}</p>
-            <div className="flex gap-3 items-center">
-              <div className="relative flex-1">
-                <ClipboardList
-                  size={14}
-                  className="absolute top-1/2 -translate-y-1/2 ltr:left-3 rtl:right-3 text-[var(--brand-pink)]"
-                />
-                <input
-                  readOnly
-                  value={selectedTest?.name || ''}
-                  placeholder={t('chapter.noTestAttached')}
-                  className="input-field ltr:pl-9 rtl:pr-9 bg-white"
-                />
-                {selectedTest && (
-                  <button
-                    type="button"
-                    onClick={() => patchForm({ test_id: null })}
-                    className="absolute top-1/2 -translate-y-1/2 ltr:right-9 rtl:left-9 text-[var(--ink-soft)] hover:text-[var(--brand-pink)]"
-                    aria-label={t('common.delete')}
-                  >
-                    <X size={12} />
-                  </button>
-                )}
-                <ChevronDown
-                  size={12}
-                  className="absolute top-1/2 -translate-y-1/2 ltr:right-3 rtl:left-3 text-[var(--ink-soft)]"
-                />
-              </div>
-              {attachedTest && !selectedTest && (
-                <button
-                  type="button"
-                  className="btn-outline-soft !text-[var(--accent-teal)]"
-                  onClick={() => patchForm({ test_id: attachedTest.id })}
-                >
-                  <LinkIcon size={12} /> {t('lesson.attachTest')}
-                </button>
-              )}
             </div>
           </div>
 

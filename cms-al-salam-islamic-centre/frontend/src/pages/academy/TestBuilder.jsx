@@ -14,7 +14,6 @@ import {
   Users,
   BookOpen,
   FileText,
-  Play,
   ClipboardList,
 } from 'lucide-react';
 import { FadeIn } from '@/components/shared/PageTransition';
@@ -51,13 +50,11 @@ export default function TestBuilderPage() {
     communities,
     courses,
     chapters,
-    lessons,
     attachment,
     patchAttachment,
     selectedCommunity,
     selectedCourse,
     selectedChapter,
-    selectedLesson,
     title,
     setTitle,
     desc,
@@ -207,22 +204,6 @@ export default function TestBuilderPage() {
                   {chapters.map((ch) => (
                     <option key={ch.id} value={ch.id}>
                       {localizedName(ch, i18n.language)}
-                    </option>
-                  ))}
-                </select>
-              </div>
-              <div>
-                <label className="block text-sm font-medium mb-1">{t('builder.lesson')}</label>
-                <select
-                  className="input-field text-sm"
-                  value={attachment.lesson_id}
-                  onChange={(e) => patchAttachment({ lesson_id: e.target.value })}
-                  disabled={isLoading || !attachment.chapter_id}
-                >
-                  <option value="">{t('builder.lessonOptional')}</option>
-                  {lessons.map((lesson, idx) => (
-                    <option key={lesson.id} value={lesson.id}>
-                      {localizedName(lesson, i18n.language)} ({t('builder.lesson')} {idx + 1})
                     </option>
                   ))}
                 </select>
@@ -378,7 +359,6 @@ export default function TestBuilderPage() {
                   [Users, selectedCommunity ? `${t('live.community')}: ${localizedCommunityName(selectedCommunity, i18n.language)}` : '—'],
                   [BookOpen, selectedCourse ? `${t('live.course')}: ${localizedCourseName(selectedCourse, i18n.language)}` : '—'],
                   [FileText, selectedChapter ? `${t('live.chapter')}: ${localizedName(selectedChapter, i18n.language)}` : '—'],
-                  [Play, selectedLesson ? `${t('builder.lesson')}: ${localizedName(selectedLesson, i18n.language)}` : '—'],
                   [ClipboardList, t('builder.questionsCount', { count: questions.length })],
                 ].map(([Icon, text], idx) => (
                   <div key={idx} className="flex items-center gap-2.5 text-[var(--ink-muted)]">

@@ -40,14 +40,14 @@ const SHOWCASE_TESTS = [
     id: 'test-prayer-check',
     name: 'Prayer Check',
     description: 'Quick comprehension check on key prayer steps.',
-    attach_target: 'Lesson: The Prayer (Lesson 3)',
+    attach_target: 'Chapter: The Prayer',
     course: 'Prayer Basics',
     community: 'New Muslims',
     grading_type: 'Auto-graded',
     status: 'Published',
     pass_mark: 70,
     created: 'May 10, 2024',
-    questions_count: 12,
+    questions_count: 2,
     color: 'pink',
   },
   {
@@ -237,7 +237,7 @@ const SHOWCASE_SUBMISSIONS = [
     submitted: 'Today, 9:15 AM',
     ago: '2 hours ago',
     grading_type: 'Manual',
-    attached_text: 'New Muslims | Prayer Basics • Lesson 3 The Prayer',
+    attached_text: 'New Muslims | Prayer Basics • Chapter: The Prayer',
     mine: true,
     answers: [
       {

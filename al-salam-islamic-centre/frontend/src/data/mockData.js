@@ -531,14 +531,6 @@ export const courseModules = [
       { id: "l2", title: "Surah Al-Fatihah", titleAr: "سورة الفاتحة", status: "completed" },
       { id: "l3", title: "Surah Al-Kahf", titleAr: "سورة الكهف", status: "progress" },
       { id: "l4", title: "Surah Al-Ikhlas", titleAr: "سورة الإخلاص", status: "locked" },
-      {
-        id: "t1",
-        assessmentId: "t1",
-        moduleId: "m1",
-        title: "Module 1 Assessment",
-        titleAr: "اختبار الوحدة الأولى",
-        status: "test",
-      },
     ],
   },
   {
@@ -556,14 +548,6 @@ export const courseModules = [
       { id: "l7", title: "Rules of Noon Sakinah", titleAr: "أحكام النون الساكنة", status: "progress" },
       { id: "l8", title: "Rules of Meem Sakinah", titleAr: "أحكام الميم الساكنة", status: "locked" },
       { id: "l9", title: "Qalqalah & Ghunnah", titleAr: "القلقلة والغنة", status: "locked" },
-      {
-        id: "t2",
-        assessmentId: "t2",
-        moduleId: "m2",
-        title: "Module 2 Assessment",
-        titleAr: "اختبار الوحدة الثانية",
-        status: "test",
-      },
     ],
   },
   {
@@ -582,14 +566,6 @@ export const courseModules = [
       { id: "l13", title: "Surah An-Nasr", titleAr: "سورة النصر", status: "locked" },
       { id: "l14", title: "Surah Al-Masad", titleAr: "سورة المسد", status: "locked" },
       { id: "l15", title: "Revision & Daily Practice", titleAr: "المراجعة والتطبيق اليومي", status: "locked" },
-      {
-        id: "t3",
-        assessmentId: "t3",
-        moduleId: "m3",
-        title: "Module 3 Assessment",
-        titleAr: "اختبار الوحدة الثالثة",
-        status: "test",
-      },
     ],
   },
 ];

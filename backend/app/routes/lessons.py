@@ -71,7 +71,8 @@ def _lesson_row(payload: dict, *, chapter_id: str, rid: str, status: str) -> dic
         "youtube": "",
         "bunny_video_id": bunny_video_id,
         "materials": _normalize_materials(payload.get("materials")),
-        "test_id": payload.get("test_id") or payload.get("testId"),
+        # Assessments belong on chapters, not individual lessons.
+        "test_id": None,
         "order": int(payload.get("order") or 1),
         "status": status,
         "duration_minutes": int(payload.get("duration_minutes") or payload.get("duration") or 10),
@@ -119,13 +120,9 @@ def lesson_context(lesson_id: str, chapter_id: Optional[str] = Query(None)):
             "materials": [],
             "description": "",
             "content": "",
-            "test_id": chapter.get("test_id"),
+            "test_id": None,
         }
-        test = None
-        tid = chapter.get("test_id")
-        if tid:
-            test = sb_one(build=lambda tid=tid: get_sb().table("tests").select("*").eq("id", tid))
-        return {"lesson": lesson, "chapter": chapter, "course": course, "test": test}
+        return {"lesson": lesson, "chapter": chapter, "course": course, "test": None}
 
     lesson = sb_one(build=lambda: get_sb().table("lessons").select("*").eq("id", lesson_id))
     if not lesson:
@@ -139,13 +136,7 @@ def lesson_context(lesson_id: str, chapter_id: Optional[str] = Query(None)):
         course = sb_one(
             build=lambda: get_sb().table("courses").select("*").eq("id", course_id)
         )
-    test = None
-    test_id = lesson.get("test_id") or (chapter or {}).get("test_id")
-    if test_id:
-        test = sb_one(
-            build=lambda tid=test_id: get_sb().table("tests").select("*").eq("id", tid)
-        )
-    return {"lesson": lesson, "chapter": chapter, "course": course, "test": test}
+    return {"lesson": lesson, "chapter": chapter, "course": course, "test": None}
 
 
 @router.post("/lessons/{lesson_id}/save")

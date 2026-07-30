@@ -205,10 +205,15 @@ export function ProgressProvider({ children }) {
       const data = await studentApi.courseProgress(courseId);
       const map = {};
       for (const ch of data.chapters || []) {
+        const chapterOrder = Number(ch.order) || 0;
         for (const les of ch.lessons || []) {
           map[les.id] = {
             can_access: Boolean(les.can_access),
             completed: Boolean(les.completed),
+            name: les.name || les.title || "",
+            name_ar: les.name_ar || les.title_ar || "",
+            order: Number(les.order) || 0,
+            chapter_order: chapterOrder,
           };
         }
         const testId = ch.test?.test_id || ch.test_id;
@@ -217,6 +222,10 @@ export function ProgressProvider({ children }) {
             can_access: Boolean(ch.test?.can_access),
             completed: Boolean(ch.test?.completed),
             is_test: true,
+            name: ch.test?.name || ch.name || "Assessment",
+            name_ar: ch.test?.name_ar || "",
+            order: 999,
+            chapter_order: chapterOrder,
           };
         }
       }
@@ -244,8 +253,55 @@ export function ProgressProvider({ children }) {
   );
 
   const getCourseProgress = useCallback(
-    (courseId) => countCourseSteps(lessonStatuses, testSessions, courseId),
-    [lessonStatuses, testSessions]
+    (courseId, lessonsTotalHint = 0) => {
+      const map = apiUnlockMaps[courseId];
+      if (map && Object.keys(map).length) {
+        const lessons = Object.values(map).filter((st) => !st.is_test);
+        const tests = Object.entries(map).filter(([, st]) => st.is_test);
+        const lessonsTotal = lessons.length || Number(lessonsTotalHint) || 0;
+        const lessonsCompleted = lessons.filter((st) => st.completed).length;
+        let assessmentsPassed = 0;
+        for (const [tid] of tests) {
+          if (isTestPassed(testSessions, courseId, tid) || map[tid]?.completed) {
+            assessmentsPassed += 1;
+          }
+        }
+        const assessmentsTotal = tests.length;
+        const completed = lessonsCompleted;
+        const total = lessonsTotal;
+        const percent = total ? Math.min(100, Math.round((completed / total) * 100)) : 0;
+        return {
+          completed,
+          total,
+          percent,
+          lessonsCompleted,
+          lessonsTotal,
+          assessmentsPassed,
+          assessmentsTotal,
+        };
+      }
+
+      const prefix = `${courseId}:`;
+      const lessonsCompleted = Object.entries(lessonStatuses).filter(
+        ([key, status]) => key.startsWith(prefix) && status === "completed"
+      ).length;
+      const hint = Number(lessonsTotalHint) || 0;
+      if (hint > 0) {
+        const percent = Math.min(100, Math.round((lessonsCompleted / hint) * 100));
+        return {
+          completed: lessonsCompleted,
+          total: hint,
+          percent,
+          lessonsCompleted,
+          lessonsTotal: hint,
+          assessmentsPassed: 0,
+          assessmentsTotal: 0,
+        };
+      }
+
+      return countCourseSteps(lessonStatuses, testSessions, courseId);
+    },
+    [apiUnlockMaps, lessonStatuses, testSessions]
   );
 
   const hasStartedCourse = useCallback(
@@ -348,6 +404,51 @@ export function ProgressProvider({ children }) {
 
   const getContinueTarget = useCallback(
     (courseId) => {
+      const map = apiUnlockMaps[courseId];
+      if (map && Object.keys(map).length) {
+        const lessons = Object.entries(map)
+          .filter(([, st]) => !st.is_test)
+          .sort(
+            (a, b) =>
+              (a[1].chapter_order ?? 0) - (b[1].chapter_order ?? 0) ||
+              (a[1].order ?? 0) - (b[1].order ?? 0)
+          );
+
+        const inProgress = lessons.find(([, st]) => st.can_access && !st.completed);
+        if (inProgress) {
+          return {
+            type: "lesson",
+            id: inProgress[0],
+            title: inProgress[1].name || "Lesson",
+          };
+        }
+
+        const nextLocked = lessons.find(([, st]) => !st.completed);
+        if (nextLocked) {
+          return {
+            type: "lesson",
+            id: nextLocked[0],
+            title: nextLocked[1].name || "Lesson",
+          };
+        }
+
+        const test = Object.entries(map).find(([, st]) => st.is_test && st.can_access && !st.completed);
+        if (test) {
+          return {
+            type: "test",
+            id: test[0],
+            title: test[1].name || "Assessment",
+          };
+        }
+
+        const last = lessons[lessons.length - 1];
+        return {
+          type: "lesson",
+          id: last?.[0] ?? null,
+          title: last?.[1]?.name || "",
+        };
+      }
+
       const modules = courseModules.map((mod) => {
         const moduleUnlocked = isModuleUnlocked(lessonStatuses, testSessions, courseId, mod.id);
         const lessonsDone = isModuleLessonsComplete(lessonStatuses, courseId, mod.id);
@@ -385,10 +486,16 @@ export function ProgressProvider({ children }) {
         }
       }
 
+      // API courses without unlock yet — don't fall back to mock "Juz Amma" titles
+      const mockCourseIds = new Set(communities.map((c) => c.id));
+      if (!mockCourseIds.has(courseId)) {
+        return { type: "lesson", id: null, title: "" };
+      }
+
       const first = getCoursePath().find((p) => p.type === "lesson");
       return { type: "lesson", id: first?.id ?? "l1", title: first?.title ?? "Lesson" };
     },
-    [getLessonStatus, lessonStatuses, testSessions]
+    [apiUnlockMaps, getLessonStatus, lessonStatuses, testSessions]
   );
 
   const getContinueLessonId = useCallback(

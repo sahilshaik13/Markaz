@@ -25,7 +25,7 @@ function lessonToForm(lesson, context) {
     materials: Array.isArray(lesson.materials) ? lesson.materials : [],
     description: lesson.description || '',
     status: lesson.status || 'Draft',
-    test_id: lesson.test_id ?? context?.test?.id ?? null,
+    test_id: null,
   };
 }
 

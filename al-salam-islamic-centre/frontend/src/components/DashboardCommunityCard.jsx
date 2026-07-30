@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useEffect } from "react";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, Heart, Globe, ChevronDown, PlayCircle, Users } from "lucide-react";
 import { useApp } from "@/context/AppContext";
@@ -63,13 +63,37 @@ const iconMap = {
 export default function DashboardCommunityCard({ community, expanded, onToggle, variant = "desktop" }) {
   const navigate = useNavigate();
   const { t, l } = useApp();
-  const { getCourseProgress, getContinueTarget, hasStartedCourse, markCourseStarted } = useProgress();
+  const {
+    getCourseProgress,
+    getContinueTarget,
+    hasStartedCourse,
+    markCourseStarted,
+    hydrateCourseUnlock,
+  } = useProgress();
 
   const accent = accentMap[community.accent] ?? accentMap.neutral;
   const Icon = iconMap[community.icon];
   const courses = community.courses || [];
   const banner = communityBanner(community.raw || community);
   const isMobile = variant === "mobile";
+
+  useEffect(() => {
+    if (!expanded || !courses.length) return;
+    let cancelled = false;
+    (async () => {
+      for (const course of courses) {
+        if (cancelled || !course?.id) continue;
+        try {
+          await hydrateCourseUnlock(course.id);
+        } catch {
+          /* ignore per-course failures */
+        }
+      }
+    })();
+    return () => {
+      cancelled = true;
+    };
+  }, [expanded, courses, hydrateCourseUnlock]);
 
   return (
     <div
@@ -165,7 +189,7 @@ export default function DashboardCommunityCard({ community, expanded, onToggle, 
             <div className="space-y-2">
               {courses.map((course) => {
                 const courseAccent = courseAccents[course.accent] ?? courseAccents.green;
-                const progress = getCourseProgress(course.id);
+                const progress = getCourseProgress(course.id, course.lessonsCount || 0);
                 const next = getContinueTarget(course.id);
                 const CourseIcon = iconMap[course.icon] ?? BookOpen;
                 const started = hasStartedCourse(course.id);

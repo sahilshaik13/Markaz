@@ -200,9 +200,6 @@ export default function CourseDetailDesktop() {
                                   <span className="text-xs text-brand-dark/55 block truncate">{l.assessmentSubtitle}</span>
                                 )}
                               </div>
-                              <span className="text-[11px] text-rose-500 bg-rose-100 px-2 py-1 rounded font-bold uppercase tracking-wider shrink-0">
-                                {t("questionsBadge", { count: l.testTotal })}
-                              </span>
                             </div>
                             <div className="flex items-center gap-4 shrink-0">
                               <span className="text-sm text-brand-dark/60 font-medium">{l.testLabel}</span>

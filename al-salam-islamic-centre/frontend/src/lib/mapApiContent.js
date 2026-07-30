@@ -152,7 +152,7 @@ export function mapApiCourseDetail(doc) {
       bunnyVideoId: lesson.bunny_video_id || lesson.bunnyVideoId || "",
       materials: Array.isArray(lesson.materials) ? lesson.materials : [],
       description: lesson.description || "",
-      testId: lesson.test_id || null,
+      testId: null,
     }));
     const testId = ch.test_id || ch.test?.test_id || ch.test?.id;
     if (testId) {

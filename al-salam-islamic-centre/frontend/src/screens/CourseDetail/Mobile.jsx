@@ -195,9 +195,6 @@ export default function CourseDetailMobile() {
                                   <span className="text-[10px] text-brand-dark/55 block">{l.assessmentSubtitle}</span>
                                 )}
                               </div>
-                              <span className="text-[10px] text-rose-500 bg-rose-100 px-1.5 py-0.5 rounded font-bold uppercase shrink-0">
-                                {t("questionsBadge", { count: l.testTotal })}
-                              </span>
                             </div>
                             <div className="flex items-center justify-between gap-2">
                               <span className="text-xs text-brand-dark/60 font-medium">{l.testLabel}</span>

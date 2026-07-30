@@ -227,7 +227,10 @@ def save_test(test_id: str, body: SaveBody, _admin: dict = Depends(require_admin
             sb.table("test_questions").insert(qrows).execute()
 
     try:
-        _apply_attachment(sb, test_id=rid, chapter_id=chapter_id, lesson_id=lesson_id)
+        # Chapter assessments only — do not attach tests to individual lessons.
+        _apply_attachment(sb, test_id=rid, chapter_id=chapter_id, lesson_id=None)
+        if lesson_id:
+            sb.table("lessons").update({"test_id": None}).eq("id", lesson_id).execute()
     except Exception as exc:  # noqa: BLE001
         print(f"[tests] attachment sync warning: {exc}")
 
