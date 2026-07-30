@@ -1,4 +1,4 @@
-import React, { useEffect } from "react";
+import React, { useEffect, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { BookOpen, Heart, Globe, ChevronDown, PlayCircle, Users } from "lucide-react";
 import { useApp } from "@/context/AppContext";
@@ -73,7 +73,8 @@ export default function DashboardCommunityCard({ community, expanded, onToggle, 
 
   const accent = accentMap[community.accent] ?? accentMap.neutral;
   const Icon = iconMap[community.icon];
-  const courses = community.courses || [];
+  const courses = useMemo(() => community.courses || [], [community.courses]);
+  const courseIds = useMemo(() => courses.map((c) => c.id).filter(Boolean).join(","), [courses]);
   const banner = communityBanner(community.raw || community);
   const isMobile = variant === "mobile";
 
@@ -93,7 +94,7 @@ export default function DashboardCommunityCard({ community, expanded, onToggle, 
     return () => {
       cancelled = true;
     };
-  }, [expanded, courses, hydrateCourseUnlock]);
+  }, [expanded, courses, courseIds, hydrateCourseUnlock]);
 
   return (
     <div
